@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.*?>
+
+<AnchorPane prefHeight="600.0" prefWidth="950.0"
+            xmlns="http://javafx.com/javafx/8"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafx.controller.FXMLGraficoController"
+            style="-fx-background-color: #F4F7FB;">
+
+    <children>
+
+        <VBox spacing="14.0"
+              AnchorPane.topAnchor="0.0"
+              AnchorPane.bottomAnchor="0.0"
+              AnchorPane.leftAnchor="0.0"
+              AnchorPane.rightAnchor="0.0">
+
+            <padding>
+                <Insets top="15.0" right="25.0" bottom="15.0" left="25.0"/>
+            </padding>
+
+            <!-- CABEÇALHO -->
+            <HBox spacing="12.0" alignment="CENTER_LEFT">
+                <children>
+                    <Button fx:id="buttonVoltar"
+                            text="← Voltar"
+                            onAction="#handleButtonVoltar"
+                            style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 12px;"/>
+
+                    <Label fx:id="labelTitulo" text="Gráficos do Sistema">
+                        <font><Font size="18.0" /></font>
+                    </Label>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <!-- SELETOR DE TIPO DE GRÁFICO -->
+                    <Label text="Tipo:" style="-fx-font-size: 12px; -fx-text-fill: #5A7090; -fx-font-weight: bold;"/>
+                    <ComboBox fx:id="comboBoxTipo" prefWidth="210.0"
+                              onAction="#handleTipoAlterado"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+
+                    <!-- FILTRO ANO (visível em ambos os modos) -->
+                    <Label fx:id="labelFiltroAno" text="Ano:" style="-fx-font-size: 12px; -fx-text-fill: #5A7090; -fx-font-weight: bold;"/>
+                    <ComboBox fx:id="comboBoxAno" prefWidth="100.0"
+                              onAction="#handleAnoAlterado"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+
+                    <!-- FILTRO SITUAÇÃO (visível apenas no modo Cadastros) -->
+                    <Label fx:id="labelFiltroCadastro" text="Visualização:" style="-fx-font-size: 12px; -fx-text-fill: #5A7090; -fx-font-weight: bold;" visible="false" managed="false"/>
+                    <ComboBox fx:id="comboBoxFiltro" prefWidth="200.0"
+                              onAction="#handleFiltroAlterado"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 5; -fx-background-radius: 5;"
+                              visible="false" managed="false"/>
+
+                    <Button fx:id="buttonAtualizar"
+                            text="Atualizar"
+                            onAction="#handleAtualizar"
+                            style="-fx-background-color: #1A4D8F; -fx-text-fill: white; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                </children>
+            </HBox>
+
+            <!-- CARDS DE RESUMO (todos declarados, controller mostra/oculta) -->
+            <HBox fx:id="hboxCards" spacing="15.0" alignment="CENTER">
+                <children>
+
+                    <!-- Card 1: dinâmico -->
+                    <VBox fx:id="card1" alignment="CENTER" spacing="5.0" prefWidth="195.0" prefHeight="75.0"
+                          style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.07), 6, 0, 0, 2);">
+                        <padding><Insets top="10.0" right="15.0" bottom="10.0" left="15.0"/></padding>
+                        <children>
+                            <Label fx:id="labelCard1Titulo" text="" style="-fx-text-fill: #5A7090; -fx-font-size: 11px;"/>
+                            <Label fx:id="labelCard1Valor" text="0" style="-fx-text-fill: #1A4D8F; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+                        </children>
+                    </VBox>
+
+                    <!-- Card 2: dinâmico -->
+                    <VBox fx:id="card2" alignment="CENTER" spacing="5.0" prefWidth="195.0" prefHeight="75.0"
+                          style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.07), 6, 0, 0, 2);">
+                        <padding><Insets top="10.0" right="15.0" bottom="10.0" left="15.0"/></padding>
+                        <children>
+                            <Label fx:id="labelCard2Titulo" text="" style="-fx-text-fill: #5A7090; -fx-font-size: 11px;"/>
+                            <Label fx:id="labelCard2Valor" text="0" style="-fx-text-fill: #2E8B57; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+                        </children>
+                    </VBox>
+
+                    <!-- Card 3: dinâmico -->
+                    <VBox fx:id="card3" alignment="CENTER" spacing="5.0" prefWidth="195.0" prefHeight="75.0"
+                          style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.07), 6, 0, 0, 2);">
+                        <padding><Insets top="10.0" right="15.0" bottom="10.0" left="15.0"/></padding>
+                        <children>
+                            <Label fx:id="labelCard3Titulo" text="" style="-fx-text-fill: #5A7090; -fx-font-size: 11px;"/>
+                            <Label fx:id="labelCard3Valor" text="0" style="-fx-text-fill: #D4880F; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+                        </children>
+                    </VBox>
+
+                    <!-- Card 4: dinâmico (aparece só no modo Cadastros) -->
+                    <VBox fx:id="card4" alignment="CENTER" spacing="5.0" prefWidth="195.0" prefHeight="75.0"
+                          style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.07), 6, 0, 0, 2);"
+                          visible="false" managed="false">
+                        <padding><Insets top="10.0" right="15.0" bottom="10.0" left="15.0"/></padding>
+                        <children>
+                            <Label fx:id="labelCard4Titulo" text="" style="-fx-text-fill: #5A7090; -fx-font-size: 11px;"/>
+                            <Label fx:id="labelCard4Valor" text="0" style="-fx-text-fill: #8B2E8B; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+                        </children>
+                    </VBox>
+
+                </children>
+            </HBox>
+
+            <!-- GRÁFICO DE BARRAS -->
+            <BarChart fx:id="barChart"
+                      VBox.vgrow="ALWAYS"
+                      style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8;">
+                <xAxis>
+                    <CategoryAxis fx:id="eixoX" label="Categoria" />
+                </xAxis>
+                <yAxis>
+                    <NumberAxis fx:id="eixoY" label="Quantidade" />
+                </yAxis>
+            </BarChart>
+
+            <!-- Label de status (oculta por padrão) -->
+            <Label fx:id="labelStatus" text="" style="-fx-font-size: 11px;" visible="false" managed="false"/>
+
+        </VBox>
+
+    </children>
+</AnchorPane>

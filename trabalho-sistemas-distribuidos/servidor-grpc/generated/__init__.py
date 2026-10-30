@@ -1,0 +1,1 @@
+# Stubs gRPC gerados automaticamente

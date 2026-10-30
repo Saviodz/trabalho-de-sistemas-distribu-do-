@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.12.2.final using JasperReports Library version 6.12.2-75c5e90a222ab406e416cbf590a5397028a52de3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="acessos" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c8c88337-453b-4c00-a72b-3519d384677c">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SMJ-POO"/>
+	<parameter name="ALUNO_ID" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[0]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[SELECT
+    ra.codigo,
+    a.nome              AS aluno_nome,
+    a.cpf               AS aluno_cpf,
+    a.situacao_acesso,
+    rv.rota             AS viagem_rota,
+    rv.data_viagem,
+    ra.hora_entrada,
+    ra.hora_saida,
+    ra.horario_registro,
+    ra.observacao,
+    m.nome              AS motorista_nome
+FROM registros_acesso ra
+INNER JOIN alunos a            ON a.codigo  = ra.aluno_codigo
+INNER JOIN registros_viagem rv ON rv.codigo = ra.viagem_codigo
+INNER JOIN motoristas m        ON m.codigo  = rv.motorista_codigo
+WHERE ($P{ALUNO_ID} = 0 OR ra.aluno_codigo = $P{ALUNO_ID})
+ORDER BY rv.data_viagem DESC, ra.horario_registro DESC]]>
+	</queryString>
+	<field name="codigo" class="java.lang.Integer"/>
+	<field name="aluno_nome" class="java.lang.String"/>
+	<field name="aluno_cpf" class="java.lang.String"/>
+	<field name="situacao_acesso" class="java.lang.String"/>
+	<field name="viagem_rota" class="java.lang.String"/>
+	<field name="data_viagem" class="java.sql.Date"/>
+	<field name="hora_entrada" class="java.lang.String"/>
+	<field name="hora_saida" class="java.lang.String"/>
+	<field name="horario_registro" class="java.sql.Timestamp"/>
+	<field name="observacao" class="java.lang.String"/>
+	<field name="motorista_nome" class="java.lang.String"/>
+	<background>
+		<band/>
+	</background>
+	<title>
+		<band height="72">
+			<frame>
+				<reportElement mode="Opaque" x="-20" y="-20" width="842" height="92" backcolor="#006699" uuid="ce716a63-0261-4f3a-90b8-a9c125c192ec"/>
+				<staticText>
+					<reportElement x="20" y="20" width="380" height="43" forecolor="#FFFFFF" uuid="dd90c0c9-999a-430b-b49f-75d19fc05575"/>
+					<textElement>
+						<font size="34" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Relatório de Acessos]]></text>
+				</staticText>
+			</frame>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="13"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="25">
+			<line>
+				<reportElement x="-20" y="24" width="842" height="1" forecolor="#666666" uuid="f26c9cb3-34fe-41d1-aa5e-f0b7cd98e810"/>
+			</line>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="40" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="e2a2f707-16d3-409a-90e8-900c15e4e25d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Cód.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="40" y="0" width="110" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="f511b319-2495-4627-8b04-332d1f47677b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Aluno]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="150" y="0" width="80" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="2faf6b98-6e35-4c1f-b3b9-94bcb8c42cdb"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CPF]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="230" y="0" width="70" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="39f60cca-58b3-4b43-9ce0-4b2b3b78fca6"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Situação]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="300" y="0" width="100" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="8475a34e-859a-4e89-bd02-c65175b9f781"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Rota]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="400" y="0" width="70" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="e8a1d7f6-b184-498c-8f12-2d17c9174dfa"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Data]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="470" y="0" width="50" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="c738165b-fc17-48f5-9b21-4f11eb11c20d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Entrada]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="520" y="0" width="50" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="28f411b9-3891-4c12-817a-6fbc4b182d39"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Saída]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="570" y="0" width="90" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="7c41f71a-28a1-419b-ab90-1bcde2f1718a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Registro]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="660" y="0" width="90" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="a1f4961e-128c-4f71-a837-1c2514194098"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Motorista]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="750" y="0" width="52" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="9f1a23c4-4b5c-4d6e-8f90-1a2b3c4d5e6f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Obs.]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="25">
+			<line>
+				<reportElement positionType="FixRelativeToBottom" x="0" y="24" width="802" height="1" uuid="4173860e-13ef-4eaa-bf1c-fff31ce3f704"/>
+			</line>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="40" height="20" uuid="c2c91fb6-0a49-4e42-a3b8-6ff2fa53bc3b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="40" y="0" width="110" height="20" uuid="2af608de-f3f5-4095-8e7b-b3e5e7824888"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{aluno_nome}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="150" y="0" width="80" height="20" uuid="df97778c-c8fe-4606-ad4b-7f793fbeba3c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{aluno_cpf}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="230" y="0" width="70" height="20" uuid="d64764dd-d8cc-4d7e-8537-248b307b04b2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{situacao_acesso}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="300" y="0" width="100" height="20" uuid="b1a2c3d4-e5f6-4a5b-8c7d-9e0f1a2b3c4d"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{viagem_rota}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement stretchType="RelativeToTallestObject" x="400" y="0" width="70" height="20" uuid="c1b2a3d4-e5f6-4a5b-8c7d-9e0f1a2b3c4e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{data_viagem}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="470" y="0" width="50" height="20" uuid="d1b2a3c4-e5f6-4a5b-8c7d-9e0f1a2b3c4f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{hora_entrada}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="520" y="0" width="50" height="20" uuid="e1b2a3c4-d5f6-4a5b-8c7d-9e0f1a2b3c50"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{hora_saida}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy HH:mm">
+				<reportElement stretchType="RelativeToTallestObject" x="570" y="0" width="90" height="20" uuid="f1b2a3c4-d5e6-4a5b-8c7d-9e0f1a2b3c51"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{horario_registro}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="660" y="0" width="90" height="20" uuid="01b2a3c4-d5e6-4a5b-8c7d-9e0f1a2b3c52"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{motorista_nome}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="750" y="0" width="52" height="20" uuid="12b2a3c4-d5e6-4a5b-8c7d-9e0f1a2b3c53"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{observacao}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band/>
+	</columnFooter>
+	<pageFooter>
+		<band height="17">
+			<textField>
+				<reportElement mode="Opaque" x="0" y="4" width="760" height="13" backcolor="#E6E6E6" uuid="ec667861-7dba-44f9-9acb-54662c27b0ac"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA["Página "+$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement mode="Opaque" x="760" y="4" width="42" height="13" backcolor="#E6E6E6" uuid="a92badf3-0d84-491a-a846-704e5d950841"/>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="EEEEE dd MMMMM yyyy">
+				<reportElement x="0" y="4" width="200" height="13" uuid="034f5e24-35f4-4730-9925-7c1dfca3d451"/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band/>
+	</summary>
+</jasperReport>

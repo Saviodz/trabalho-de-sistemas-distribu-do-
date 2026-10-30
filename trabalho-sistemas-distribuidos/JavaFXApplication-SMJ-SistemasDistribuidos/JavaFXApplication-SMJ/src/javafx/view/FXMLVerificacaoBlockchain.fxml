@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="720.0" prefWidth="1200.0"
+            xmlns="http://javafx.com/javafx/8"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafx.controller.FXMLVerificacaoBlockchainController"
+            style="-fx-background-color: #F4F7FB;">
+
+    <children>
+        <VBox layoutX="35.0" layoutY="25.0" prefWidth="1130.0" prefHeight="670.0" spacing="16.0">
+            <children>
+
+                <!-- CABEÇALHO PADRÃO STE -->
+                <HBox alignment="CENTER_LEFT" spacing="15.0">
+                    <children>
+                        <VBox spacing="4.0">
+                            <children>
+                                <Label text="Verificação de Embarque Escolar"
+                                       style="-fx-text-fill: #123F78; -fx-font-size: 26px; -fx-font-weight: bold;" />
+                                <Label text="Consulta pública gratuita em tempo real de credenciais e vistorias na Blockchain Ethereum."
+                                       style="-fx-text-fill: #5A6F90; -fx-font-size: 13px;" />
+                            </children>
+                        </VBox>
+
+                        <Region HBox.hgrow="ALWAYS" />
+
+                        <Button fx:id="buttonIrEmissao"
+                                mnemonicParsing="false"
+                                onAction="#handleIrEmissao"
+                                prefHeight="36.0"
+                                text="✍ Ir para Emissão de Credenciais"
+                                style="-fx-background-color: #1A4D8F; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 0 16 0 16; -fx-cursor: hand;" />
+
+                        <Button fx:id="buttonVoltar"
+                                mnemonicParsing="false"
+                                onAction="#handleVoltar"
+                                prefHeight="36.0"
+                                prefWidth="105.0"
+                                text="← Voltar"
+                                style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-text-fill: #1A4D8F; -fx-font-weight: bold; -fx-cursor: hand;" />
+                    </children>
+                </HBox>
+
+                <!-- CARD 1: FORMULÁRIO DE CONSULTA E ATALHOS DE TESTE -->
+                <VBox spacing="12.0"
+                      style="-fx-background-color: #FFFFFF; -fx-border-color: #D0DFF0; -fx-border-radius: 10px; -fx-background-radius: 10px; -fx-padding: 18px 22px; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.06), 8, 0, 0, 2);">
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="14.0">
+                            <children>
+                                <Label text="ID Motorista:" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;" />
+                                <TextField fx:id="textFieldMotoristaId" prefWidth="80.0" prefHeight="36.0" text="1" />
+
+                                <Label text="Placa do Veículo:" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;" />
+                                <TextField fx:id="textFieldPlaca" prefWidth="130.0" prefHeight="36.0" text="RQE4A12" />
+
+                                <Button fx:id="buttonVerificar"
+                                        mnemonicParsing="false"
+                                        onAction="#handleVerificarEmbarque"
+                                        prefHeight="36.0"
+                                        text="🔍 Verificar Embarque"
+                                        style="-fx-background-color: #0D9488; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 13px; -fx-background-radius: 6px; -fx-padding: 0 18 0 18; -fx-cursor: hand;" />
+
+                                <Separator orientation="VERTICAL" />
+
+                                <Label text="Exemplos Rápidos:" style="-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #64748B;" />
+
+                                <Button onAction="#handleCenario1Apto"
+                                        prefHeight="28.0"
+                                        text="✔ Caso 1: Apto"
+                                        style="-fx-background-color: #DCFCE7; -fx-text-fill: #166534; -fx-font-weight: bold; -fx-font-size: 11px; -fx-background-radius: 4px; -fx-cursor: hand;" />
+
+                                <Button onAction="#handleCenario2Suspenso"
+                                        prefHeight="28.0"
+                                        text="⚠️ Caso 2: Suspenso"
+                                        style="-fx-background-color: #FEF3C7; -fx-text-fill: #92400E; -fx-font-weight: bold; -fx-font-size: 11px; -fx-background-radius: 4px; -fx-cursor: hand;" />
+
+                                <Button onAction="#handleCenario3Vencido"
+                                        prefHeight="28.0"
+                                        text="❌ Caso 3: CNH Vencida"
+                                        style="-fx-background-color: #FEE2E2; -fx-text-fill: #991B1B; -fx-font-weight: bold; -fx-font-size: 11px; -fx-background-radius: 4px; -fx-cursor: hand;" />
+
+                                <Button onAction="#handleCenario4Revogado"
+                                        prefHeight="28.0"
+                                        text="🚫 Caso 4: Revogado"
+                                        style="-fx-background-color: #F1F5F9; -fx-text-fill: #475569; -fx-font-weight: bold; -fx-font-size: 11px; -fx-background-radius: 4px; -fx-cursor: hand;" />
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+                <!-- CARD 2: RESULTADO DO VEREDITO (LIMPO, ELEGANTE E COM DESTAQUE CLARO) -->
+                <VBox fx:id="cardVeredito" spacing="12.0" VBox.vgrow="ALWAYS"
+                      style="-fx-background-color: #F0FDF4; -fx-border-color: #86EFAC; -fx-border-radius: 10px; -fx-background-radius: 10px; -fx-padding: 24px; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 8, 0, 0, 2);">
+                    <children>
+
+                        <!-- TÍTULO DO VEREDITO -->
+                        <HBox alignment="CENTER_LEFT" spacing="14.0">
+                            <children>
+                                <Label fx:id="labelIconeVeredito"
+                                       text="✔"
+                                       style="-fx-font-size: 28px; -fx-text-fill: #166534; -fx-font-weight: bold;" />
+                                <VBox spacing="2.0">
+                                    <children>
+                                        <Label fx:id="labelTituloVeredito"
+                                               text="EMBARQUE ESCOLAR AUTORIZADO"
+                                               style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #166534;" />
+                                        <Label fx:id="labelSubtituloVeredito"
+                                               text="Todas as exigências de segurança do CTB e a autorização de rota foram verificadas na Blockchain."
+                                               style="-fx-font-size: 13px; -fx-text-fill: #14532D;" />
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+
+                        <Separator />
+
+                        <!-- ITENS DA AUDITORIA (3 PILARES) -->
+                        <VBox spacing="10.0" style="-fx-padding: 6px 0 6px 0;">
+                            <children>
+                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                    <children>
+                                        <Label fx:id="labelIconeMotorista" text="✔" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #166534;" />
+                                        <Label text="Condutor Escolar:" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1E293B;" />
+                                        <Label fx:id="labelTextoMotorista" text="Ricardo Mendes — CNH Categoria D regular e curso CONTRAN em dia" style="-fx-font-size: 13px; -fx-text-fill: #334155;" />
+                                    </children>
+                                </HBox>
+
+                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                    <children>
+                                        <Label fx:id="labelIconeVeiculo" text="✔" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #166534;" />
+                                        <Label text="Veículo Escolar:" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1E293B;" />
+                                        <Label fx:id="labelTextoVeiculo" text="Mercedes-Benz Sprinter (Placa RQE4A12) — Vistoria semestral em dia e tacógrafo aferido" style="-fx-font-size: 13px; -fx-text-fill: #334155;" />
+                                    </children>
+                                </HBox>
+
+                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                    <children>
+                                        <Label fx:id="labelIconeVinculo" text="✔" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #166534;" />
+                                        <Label text="Vínculo Operacional:" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1E293B;" />
+                                        <Label fx:id="labelTextoVinculo" text="Condutor devidamente vinculado à rota e ao veículo escolar na rede Ethereum" style="-fx-font-size: 13px; -fx-text-fill: #334155;" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+
+                <!-- CARD 3: AUDITORIA CRIPTOGRÁFICA LGPD (DISCRETO E OPCIONAL) -->
+                <VBox spacing="10.0"
+                      style="-fx-background-color: #FFFFFF; -fx-border-color: #D0DFF0; -fx-border-radius: 10px; -fx-background-radius: 10px; -fx-padding: 16px 22px; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.06), 8, 0, 0, 2);">
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <children>
+                                <Label text="🔐 Conferência de Documento Físico (LGPD Zero-Exposure)"
+                                       style="-fx-text-fill: #123F78; -fx-font-size: 14px; -fx-font-weight: bold;" />
+                                <Label text="— Confere se o documento físico bate com o hash imutável da Blockchain sem expor os números"
+                                       style="-fx-text-fill: #64748B; -fx-font-size: 11px;" />
+                            </children>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <Label text="CPF:" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #475569;" />
+                                <TextField fx:id="textFieldCpfLgpd" prefWidth="160.0" prefHeight="32.0" text="555.666.777-88" />
+
+                                <Label text="Nº CNH:" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #475569;" />
+                                <TextField fx:id="textFieldCnhLgpd" prefWidth="160.0" prefHeight="32.0" text="12345678901" />
+
+                                <Button onAction="#handleVerificarLgpd"
+                                        prefHeight="32.0"
+                                        text="🔐 Validar Hash"
+                                        style="-fx-background-color: #1A4D8F; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 12px; -fx-background-radius: 5px; -fx-cursor: hand;" />
+
+                                <Region HBox.hgrow="ALWAYS" />
+
+                                <Label fx:id="labelResultadoLgpd"
+                                       text="Informe o documento para validar"
+                                       style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #64748B;" />
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

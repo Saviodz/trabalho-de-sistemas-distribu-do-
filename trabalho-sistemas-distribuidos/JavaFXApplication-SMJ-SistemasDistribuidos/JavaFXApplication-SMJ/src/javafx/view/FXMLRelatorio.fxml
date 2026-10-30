@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.*?>
+
+<AnchorPane prefHeight="600.0" prefWidth="1000.0"
+            xmlns="http://javafx.com/javafx/8"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafx.controller.FXMLRelatorioController"
+            style="-fx-background-color: #F4F7FB;">
+
+    <children>
+
+        <VBox spacing="12.0"
+              AnchorPane.topAnchor="0.0"
+              AnchorPane.bottomAnchor="0.0"
+              AnchorPane.leftAnchor="0.0"
+              AnchorPane.rightAnchor="0.0">
+
+            <padding>
+                <Insets top="15.0" right="25.0" bottom="15.0" left="25.0"/>
+            </padding>
+
+            <!-- CABEÇALHO -->
+            <HBox spacing="15.0" alignment="CENTER_LEFT">
+                <children>
+                    <Button fx:id="buttonVoltar"
+                            text="← Voltar"
+                            onAction="#handleButtonVoltar"
+                            style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 12px;"/>
+
+                    <Label fx:id="labelTitulo" text="Relatório de Viagens por Motorista"
+                           style="-fx-text-fill: #1A3660; -fx-font-weight: bold;">
+                        <font>
+                            <Font size="18.0" />
+                        </font>
+                    </Label>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <!-- filtro viagens: motorista -->
+                    <HBox fx:id="hboxFiltroViagens" spacing="8.0" alignment="CENTER_LEFT">
+                        <children>
+                            <Label text="Motorista:" style="-fx-text-fill: #3A5070; -fx-font-size: 12px;"/>
+                            <ComboBox fx:id="comboBoxMotorista" promptText="Todos os motoristas" prefWidth="200.0"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+                        </children>
+                    </HBox>
+
+                    <!-- filtro acessos: aluno -->
+                    <HBox fx:id="hboxFiltroAcessos" spacing="8.0" alignment="CENTER_LEFT" visible="false" managed="false">
+                        <children>
+                            <Label text="Aluno:" style="-fx-text-fill: #3A5070; -fx-font-size: 12px;"/>
+                            <ComboBox fx:id="comboBoxFiltroAluno" promptText="Todos os alunos" prefWidth="200.0"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+                        </children>
+                    </HBox>
+
+                    <!-- filtro alunos: situacao -->
+                    <HBox fx:id="hboxFiltroAlunos" spacing="8.0" alignment="CENTER_LEFT" visible="false" managed="false">
+                        <children>
+                            <Label text="Situação:" style="-fx-text-fill: #3A5070; -fx-font-size: 12px;"/>
+                            <ComboBox fx:id="comboBoxFiltroSituacaoAluno" promptText="Todas as situações" prefWidth="200.0"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+                        </children>
+                    </HBox>
+
+                    <!-- filtro motoristas: situacao -->
+                    <HBox fx:id="hboxFiltroMotoristas" spacing="8.0" alignment="CENTER_LEFT" visible="false" managed="false">
+                        <children>
+                            <Label text="Situação:" style="-fx-text-fill: #3A5070; -fx-font-size: 12px;"/>
+                            <ComboBox fx:id="comboBoxFiltroSituacaoMotorista" promptText="Todas as situações" prefWidth="200.0"
+                                      style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+                        </children>
+                    </HBox>
+
+                    <Button fx:id="buttonFiltrar"
+                            text="Filtrar"
+                            onAction="#handleFiltrar"
+                            style="-fx-background-color: #1A4D8F; -fx-text-fill: white; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+
+                    <Button fx:id="buttonImprimir"
+                            text="🖨 Imprimir"
+                            onAction="#handleImprimir"
+                            style="-fx-background-color: #2E8B57; -fx-text-fill: white; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                </children>
+            </HBox>
+
+            <Label fx:id="labelDescricao" text="Listagem de viagens com informações do motorista e totais de alunos transportados."
+                   style="-fx-text-fill: #5A7090; -fx-font-size: 12px;"/>
+
+            <!-- ABAS -->
+            <TabPane fx:id="tabPane" VBox.vgrow="ALWAYS"
+                     style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 6; -fx-background-radius: 6;"
+                     tabClosingPolicy="UNAVAILABLE">
+
+                <!-- ABA VIAGENS -->
+                <tabs>
+                    <Tab text="Viagens" fx:id="tabViagens">
+                        <content>
+                            <TableView fx:id="tableViewViagens"
+                                       style="-fx-background-color: #FFFFFF;">
+                                <columns>
+                                    <TableColumn fx:id="colCodigo" text="Cód." prefWidth="50.0"/>
+                                    <TableColumn fx:id="colMotorista" text="Motorista" prefWidth="130.0"/>
+                                    <TableColumn fx:id="colCNH" text="CNH" prefWidth="100.0"/>
+                                    <TableColumn fx:id="colRota" text="Rota" prefWidth="200.0"/>
+                                    <TableColumn fx:id="colData" text="Data" prefWidth="90.0"/>
+                                    <TableColumn fx:id="colHoraSaida" text="Saída" prefWidth="60.0"/>
+                                    <TableColumn fx:id="colHoraChegada" text="Chegada" prefWidth="60.0"/>
+                                    <TableColumn fx:id="colQtdAlunos" text="Alunos" prefWidth="60.0"/>
+                                    <TableColumn fx:id="colObservacao" text="Observação" prefWidth="140.0"/>
+                                </columns>
+                            </TableView>
+                        </content>
+                    </Tab>
+
+                    <!-- ABA ACESSOS -->
+                    <Tab text="Acessos" fx:id="tabAcessos">
+                        <content>
+                            <TableView fx:id="tableViewAcessos"
+                                       style="-fx-background-color: #FFFFFF;">
+                                <columns>
+                                    <TableColumn fx:id="colAcessoCodigo" text="Cód." prefWidth="50.0"/>
+                                    <TableColumn fx:id="colAcessoAluno" text="Aluno" prefWidth="140.0"/>
+                                    <TableColumn fx:id="colAcessoCpf" text="CPF" prefWidth="110.0"/>
+                                    <TableColumn fx:id="colAcessoSituacao" text="Situação" prefWidth="90.0"/>
+                                    <TableColumn fx:id="colAcessoRota" text="Rota" prefWidth="180.0"/>
+                                    <TableColumn fx:id="colAcessoData" text="Data" prefWidth="90.0"/>
+                                    <TableColumn fx:id="colAcessoEntrada" text="Entrada" prefWidth="65.0"/>
+                                    <TableColumn fx:id="colAcessoSaida" text="Saída" prefWidth="65.0"/>
+                                    <TableColumn fx:id="colAcessoMotorista" text="Motorista" prefWidth="100.0"/>
+                                </columns>
+                            </TableView>
+                        </content>
+                    </Tab>
+
+                    <!-- ABA ALUNOS -->
+                    <Tab text="Alunos" fx:id="tabAlunos">
+                        <content>
+                            <TableView fx:id="tableViewAlunos"
+                                       style="-fx-background-color: #FFFFFF;">
+                                <columns>
+                                    <TableColumn fx:id="colAlunoCodigo" text="Cód." prefWidth="50.0"/>
+                                    <TableColumn fx:id="colAlunoNome" text="Nome" prefWidth="160.0"/>
+                                    <TableColumn fx:id="colAlunoCpf" text="CPF" prefWidth="110.0"/>
+                                    <TableColumn fx:id="colAlunoNascimento" text="Nascimento" prefWidth="100.0"/>
+                                    <TableColumn fx:id="colAlunoEndereco" text="Endereço" prefWidth="150.0"/>
+                                    <TableColumn fx:id="colAlunoTelefone" text="Telefone" prefWidth="100.0"/>
+                                    <TableColumn fx:id="colAlunoResponsavel" text="Responsável" prefWidth="130.0"/>
+                                    <TableColumn fx:id="colAlunoSituacao" text="Situação" prefWidth="90.0"/>
+                                    <TableColumn fx:id="colAlunoTotalAcessos" text="Total Acessos" prefWidth="90.0"/>
+                                </columns>
+                            </TableView>
+                        </content>
+                    </Tab>
+
+                    <!-- ABA MOTORISTAS -->
+                    <Tab text="Motoristas" fx:id="tabMotoristas">
+                        <content>
+                            <TableView fx:id="tableViewMotoristas"
+                                       style="-fx-background-color: #FFFFFF;">
+                                <columns>
+                                    <TableColumn fx:id="colMotoristaCodigo" text="Cód." prefWidth="50.0"/>
+                                    <TableColumn fx:id="colMotoristaNome" text="Nome" prefWidth="140.0"/>
+                                    <TableColumn fx:id="colMotoristaCpf" text="CPF" prefWidth="110.0"/>
+                                    <TableColumn fx:id="colMotoristaCnh" text="CNH" prefWidth="100.0"/>
+                                    <TableColumn fx:id="colMotoristaValidade" text="Validade CNH" prefWidth="100.0"/>
+                                    <TableColumn fx:id="colMotoristaCategoria" text="Categoria" prefWidth="80.0"/>
+                                    <TableColumn fx:id="colMotoristaTelefone" text="Telefone" prefWidth="100.0"/>
+                                    <TableColumn fx:id="colMotoristaSituacao" text="Situação" prefWidth="80.0"/>
+                                    <TableColumn fx:id="colMotoristaTotalViagens" text="Total Viagens" prefWidth="90.0"/>
+                                    <TableColumn fx:id="colMotoristaTotalAlunos" text="Total Alunos" prefWidth="90.0"/>
+                                </columns>
+                            </TableView>
+                        </content>
+                    </Tab>
+                </tabs>
+            </TabPane>
+
+            <!-- RODAPÉ COM TOTAIS -->
+            <HBox spacing="20.0" alignment="CENTER_LEFT"
+                  style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 10 20;">
+                <children>
+                    <Label fx:id="labelTotalRegistros" text="Total de registros: 0"
+                           style="-fx-text-fill: #1A4D8F; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                    <Label fx:id="labelSomaAlunos" text="Total de alunos transportados: 0"
+                           style="-fx-text-fill: #2E8B57; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                    <Label fx:id="labelMediaAlunos" text="Média de alunos por viagem: 0"
+                           style="-fx-text-fill: #D4880F; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                </children>
+            </HBox>
+
+        </VBox>
+
+    </children>
+</AnchorPane>

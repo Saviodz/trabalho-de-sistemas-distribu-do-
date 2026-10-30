@@ -1,0 +1,143 @@
+// Contrato compartilhado pelo cliente Java e pelo servidor Python: define
+// os serviços gRPC, seus métodos e os campos das requisições e respostas.
+syntax = "proto3";
+
+package smj;
+
+option java_package = "smj.grpc";
+option java_outer_classname = "SmjProto";
+option java_multiple_files = true;
+
+// ============================================================
+// Serviço 1: MuralService — Migração do socket existente
+// Substitui a comunicação Socket/ObjectStream do Mural de Avisos
+// ============================================================
+service MuralService {
+  // Envia ID do grupo (1-10), recebe ranking + avisos
+  rpc ConsultarMural (MuralRequest) returns (MuralResponse);
+}
+
+message MuralRequest {
+  int32 id_grupo = 1;
+}
+
+message MuralResponse {
+  int32 id_grupo = 1;
+  string nome_grupo = 2;
+  string ultima_atualizacao = 3;
+  repeated ContadorGrupo ranking = 4;
+  repeated AvisoGrupo avisos = 5;
+}
+
+message ContadorGrupo {
+  int32 id_grupo = 1;
+  string nome_grupo = 2;
+  int32 quantidade_utilizacoes = 3;
+}
+
+message AvisoGrupo {
+  int32 id_grupo = 1;
+  string titulo = 2;
+  string mensagem = 3;
+  string timestamp = 4;
+}
+
+// ============================================================
+// Serviço 2: ViagemService — Funcionalidade de negócio real
+// Consultas detalhadas ao banco PostgreSQL via gRPC
+// ============================================================
+service ViagemService {
+  // Envia ID da viagem, recebe detalhes completos
+  // (motorista, alunos embarcados, rota, horários, status)
+  rpc GetViagemDetalhada (ViagemRequest) returns (ViagemDetalhadaResponse);
+
+  // Envia ID do aluno, recebe dados completos de cadastro
+  rpc GetAluno (AlunoRequest) returns (AlunoResponse);
+
+  // Envia ID do motorista, recebe dados + viagens associadas
+  rpc GetMotorista (MotoristaRequest) returns (MotoristaResponse);
+}
+
+// ---------- Viagem Detalhada ----------
+message ViagemRequest {
+  int32 codigo = 1;
+}
+
+message ViagemDetalhadaResponse {
+  int32 codigo = 1;
+  string rota = 2;
+  string data_viagem = 3;
+  string hora_saida = 4;
+  string hora_chegada = 5;
+  int32 quantidade_alunos = 6;
+  string observacao = 7;
+  string status = 8;
+  MotoristaInfo motorista = 9;
+  repeated AcessoAluno alunos_embarcados = 10;
+}
+
+message MotoristaInfo {
+  int32 codigo = 1;
+  string nome = 2;
+  string cpf = 3;
+  string cnh = 4;
+  string validade_cnh = 5;
+  string categoria_cnh = 6;
+  string telefone = 7;
+  string situacao = 8;
+}
+
+message AcessoAluno {
+  int32 codigo_acesso = 1;
+  int32 codigo_aluno = 2;
+  string nome_aluno = 3;
+  string cpf_aluno = 4;
+  string hora_entrada = 5;
+  string hora_saida = 6;
+  string horario_registro = 7;
+  string observacao = 8;
+}
+
+// ---------- Aluno ----------
+message AlunoRequest {
+  int32 codigo = 1;
+}
+
+message AlunoResponse {
+  int32 codigo = 1;
+  string nome = 2;
+  string cpf = 3;
+  string data_nascimento = 4;
+  string endereco = 5;
+  string telefone = 6;
+  string responsavel_legal = 7;
+  string situacao_acesso = 8;
+  string foto = 9;
+}
+
+// ---------- Motorista ----------
+message MotoristaRequest {
+  int32 codigo = 1;
+}
+
+message MotoristaResponse {
+  int32 codigo = 1;
+  string nome = 2;
+  string cpf = 3;
+  string cnh = 4;
+  string validade_cnh = 5;
+  string categoria_cnh = 6;
+  string telefone = 7;
+  string situacao = 8;
+  repeated ViagemResumo viagens = 9;
+}
+
+message ViagemResumo {
+  int32 codigo = 1;
+  string rota = 2;
+  string data_viagem = 3;
+  string hora_saida = 4;
+  string hora_chegada = 5;
+  int32 quantidade_alunos = 6;
+  string status = 7;
+}

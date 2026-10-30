@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.*?>
+
+<AnchorPane prefHeight="580.0" prefWidth="950.0"
+            xmlns="http://javafx.com/javafx/8"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafx.controller.FXMLGraficoCadastrosController"
+            style="-fx-background-color: #F4F7FB;">
+
+    <children>
+
+        <VBox spacing="15.0"
+              AnchorPane.topAnchor="0.0"
+              AnchorPane.bottomAnchor="0.0"
+              AnchorPane.leftAnchor="0.0"
+              AnchorPane.rightAnchor="0.0">
+
+            <padding>
+                <Insets top="15.0" right="25.0" bottom="15.0" left="25.0"/>
+            </padding>
+
+            <!-- CABEÇALHO -->
+            <HBox spacing="15.0" alignment="CENTER_LEFT">
+                <children>
+                    <Button fx:id="buttonVoltar"
+                            text="← Voltar"
+                            onAction="#handleButtonVoltar"
+                            style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 12px;"/>
+
+                    <Label text="Gráfico de Cadastros">
+                        <font>
+                            <Font size="18.0" />
+                        </font>
+                    </Label>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <!-- FILTRO DE VISUALIZAÇÃO -->
+                    <Label text="Visualização:" style="-fx-font-size: 12px; -fx-text-fill: #5A7090;"/>
+                    <ComboBox fx:id="comboBoxFiltro" promptText="Selecione o filtro" prefWidth="220.0"
+                              onAction="#handleFiltroAlterado"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+
+                    <Button fx:id="buttonAtualizar"
+                            text="Atualizar"
+                            onAction="#handleAtualizar"
+                            style="-fx-background-color: #1A4D8F; -fx-text-fill: white; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                </children>
+            </HBox>
+
+            <!-- CARDS DE RESUMO -->
+            <HBox spacing="15.0" alignment="CENTER">
+                <children>
+                    <!-- Card: Total Alunos -->
+                    <VBox alignment="CENTER" spacing="5.0" prefWidth="200.0" prefHeight="80.0"
+                          style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.07), 6, 0, 0, 2);">
+                        <padding>
+                            <Insets top="10.0" right="15.0" bottom="10.0" left="15.0"/>
+                        </padding>
+                        <children>
+                            <Label text="Total de Alunos" style="-fx-text-fill: #5A7090; -fx-font-size: 11px;"/>
+                            <Label fx:id="labelTotalAlunos" text="0" style="-fx-text-fill: #1A4D8F; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+                        </children>
+                    </VBox>
+
+                    <!-- Card: Total Motoristas -->
+                    <VBox alignment="CENTER" spacing="5.0" prefWidth="200.0" prefHeight="80.0"
+                          style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.07), 6, 0, 0, 2);">
+                        <padding>
+                            <Insets top="10.0" right="15.0" bottom="10.0" left="15.0"/>
+                        </padding>
+                        <children>
+                            <Label text="Total de Motoristas" style="-fx-text-fill: #5A7090; -fx-font-size: 11px;"/>
+                            <Label fx:id="labelTotalMotoristas" text="0" style="-fx-text-fill: #2E8B57; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+                        </children>
+                    </VBox>
+
+                    <!-- Card: Alunos Ativos -->
+                    <VBox alignment="CENTER" spacing="5.0" prefWidth="200.0" prefHeight="80.0"
+                          style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.07), 6, 0, 0, 2);">
+                        <padding>
+                            <Insets top="10.0" right="15.0" bottom="10.0" left="15.0"/>
+                        </padding>
+                        <children>
+                            <Label text="Alunos Ativos" style="-fx-text-fill: #5A7090; -fx-font-size: 11px;"/>
+                            <Label fx:id="labelAlunosAtivos" text="0" style="-fx-text-fill: #D4880F; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+                        </children>
+                    </VBox>
+
+                    <!-- Card: Motoristas Ativos -->
+                    <VBox alignment="CENTER" spacing="5.0" prefWidth="200.0" prefHeight="80.0"
+                          style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.07), 6, 0, 0, 2);">
+                        <padding>
+                            <Insets top="10.0" right="15.0" bottom="10.0" left="15.0"/>
+                        </padding>
+                        <children>
+                            <Label text="Motoristas Ativos" style="-fx-text-fill: #5A7090; -fx-font-size: 11px;"/>
+                            <Label fx:id="labelMotoristasAtivos" text="0" style="-fx-text-fill: #8B2E8B; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+                        </children>
+                    </VBox>
+                </children>
+            </HBox>
+
+            <!-- GRÁFICO -->
+            <BarChart fx:id="barChartCadastros"
+                      VBox.vgrow="ALWAYS"
+                      style="-fx-background-color: #FFFFFF; -fx-border-color: #C8D9EE; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8;">
+                <xAxis>
+                    <CategoryAxis fx:id="eixoX" label="Categoria" />
+                </xAxis>
+                <yAxis>
+                    <NumberAxis fx:id="eixoY" label="Quantidade" />
+                </yAxis>
+            </BarChart>
+
+        </VBox>
+
+    </children>
+</AnchorPane>

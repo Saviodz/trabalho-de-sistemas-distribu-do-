@@ -1,0 +1,20 @@
+# Dependências Node.js
+**/node_modules/
+**/cache/
+
+# Compilação Java / NetBeans
+**/build/
+**/dist/
+**/nbproject/private/
+
+# Python caches
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.venv/
+**/env/
+
+# Sistema e Logs
+.DS_Store
+Thumbs.db
+**/*.log

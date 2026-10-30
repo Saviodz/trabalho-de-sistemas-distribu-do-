@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="720.0" prefWidth="1200.0"
+            xmlns="http://javafx.com/javafx/8"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafx.controller.FXMLMuralDeAvisosController">
+
+    <children>
+
+        <VBox layoutX="0.0" layoutY="0.0"
+              prefHeight="720.0" prefWidth="1200.0"
+              spacing="16.0"
+              styleClass="content-pane">
+
+            <padding>
+                <Insets top="24.0" right="32.0" bottom="20.0" left="32.0" />
+            </padding>
+
+            <!-- TOPO: Título + Botão Voltar -->
+            <HBox alignment="CENTER_LEFT" spacing="16.0">
+                <children>
+                    <Button fx:id="buttonVoltar"
+                            text="← Voltar"
+                            onAction="#handleVoltar"
+                            prefHeight="34.0"
+                            styleClass="back-button" />
+
+                    <VBox spacing="3.0">
+                        <children>
+                            <Label text="Mural de Avisos" styleClass="page-title" />
+                            <Label text="Conecte-se ao servidor para receber avisos e informações do grupo."
+                                   styleClass="page-subtitle" />
+                        </children>
+                    </VBox>
+
+                    <Region HBox.hgrow="ALWAYS" />
+                </children>
+            </HBox>
+
+            <Separator />
+
+            <!-- HEADER: 3 Cards -->
+            <GridPane hgap="16.0" vgap="0.0">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="35.0" />
+                    <ColumnConstraints percentWidth="35.0" />
+                    <ColumnConstraints percentWidth="30.0" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints prefHeight="90.0" />
+                </rowConstraints>
+
+                <children>
+
+                    <!-- Card 1: Conexão com o Servidor -->
+                    <VBox spacing="10.0" styleClass="connection-card"
+                          GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <padding>
+                            <Insets top="14.0" right="16.0" bottom="14.0" left="16.0" />
+                        </padding>
+                        <children>
+                            <Label text="Conexão com o Servidor" styleClass="connection-label" />
+                            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                                <children>
+                                    <ComboBox fx:id="comboGrupo"
+                                              prefWidth="160.0"
+                                              prefHeight="32.0"
+                                              promptText="Selecione o grupo" />
+                                    <Button fx:id="buttonConectar"
+                                            text="Conectar ao Servidor"
+                                            onAction="#handleConectar"
+                                            prefHeight="32.0"
+                                            styleClass="connect-button" />
+                                </children>
+                            </HBox>
+                        </children>
+                    </VBox>
+
+                    <!-- Card 2: Grupo Atual -->
+                    <VBox spacing="8.0" styleClass="grupo-card"
+                          GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <padding>
+                            <Insets top="14.0" right="16.0" bottom="14.0" left="16.0" />
+                        </padding>
+                        <children>
+                            <Label fx:id="labelGrupoAtual"
+                                   text="Grupo atual: —"
+                                   styleClass="grupo-title" />
+                            <Label fx:id="labelGrupoTema"
+                                   text="Tema carregado: —"
+                                   styleClass="grupo-subtitle" />
+                        </children>
+                    </VBox>
+
+                    <!-- Card 3: Status -->
+                    <VBox spacing="8.0" styleClass="status-card"
+                          GridPane.columnIndex="2" GridPane.rowIndex="0">
+                        <padding>
+                            <Insets top="14.0" right="16.0" bottom="14.0" left="16.0" />
+                        </padding>
+                        <children>
+                            <Label fx:id="labelStatusTitulo"
+                                   text="Aguardando conexão"
+                                   styleClass="status-title" />
+                            <Label fx:id="labelStatusDetalhe"
+                                   text="Clique em Conectar para iniciar"
+                                   styleClass="status-subtitle" />
+                            <Label fx:id="labelStatusConexao"
+                                   text="● Desconectado"
+                                   styleClass="status-offline" />
+                        </children>
+                    </VBox>
+
+                </children>
+            </GridPane>
+
+            <!-- CORPO: Ranking + Destaque/Mensagens -->
+            <GridPane hgap="16.0" vgap="0.0" VBox.vgrow="ALWAYS">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="38.0" />
+                    <ColumnConstraints percentWidth="62.0" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints vgrow="ALWAYS" />
+                </rowConstraints>
+
+                <children>
+
+                    <!-- Coluna Esquerda: Ranking -->
+                    <VBox spacing="12.0" styleClass="ranking-panel"
+                          GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <padding>
+                            <Insets top="16.0" right="16.0" bottom="16.0" left="16.0" />
+                        </padding>
+                        <children>
+                            <Label text="Ranking Geral" styleClass="section-title" />
+
+                            <TableView fx:id="tableRanking" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="colPos" text="Pos." prefWidth="50.0" />
+                                    <TableColumn fx:id="colGrupo" text="Grupo" prefWidth="200.0" />
+                                    <TableColumn fx:id="colAcessos" text="Acessos" prefWidth="80.0" />
+                                </columns>
+                            </TableView>
+                        </children>
+                    </VBox>
+
+                    <!-- Coluna Direita: Destaque + Lista -->
+                    <VBox spacing="14.0"
+                          GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <children>
+
+                            <!-- Aviso em Destaque -->
+                            <VBox spacing="10.0" styleClass="destaque-panel">
+                                <padding>
+                                    <Insets top="16.0" right="20.0" bottom="16.0" left="20.0" />
+                                </padding>
+                                <children>
+                                    <Label text="Aviso em Destaque" styleClass="destaque-title" />
+
+                                    <Label fx:id="labelDestaqueTitulo"
+                                           text="—"
+                                           styleClass="destaque-aviso-titulo" />
+
+                                    <VBox styleClass="destaque-mensagem-box">
+                                        <padding>
+                                            <Insets top="12.0" right="16.0" bottom="12.0" left="16.0" />
+                                        </padding>
+                                        <children>
+                                            <Label fx:id="labelDestaqueMensagem"
+                                                   text="Aguardando conexão com o servidor..."
+                                                   styleClass="destaque-mensagem"
+                                                   wrapText="true" />
+                                        </children>
+                                    </VBox>
+
+                                    <HBox spacing="20.0" alignment="CENTER_LEFT">
+                                        <children>
+                                            <Label fx:id="labelDestaqueTimestamp"
+                                                   text=""
+                                                   styleClass="destaque-timestamp" />
+                                            <Region HBox.hgrow="ALWAYS" />
+                                            <Label fx:id="labelDestaqueCounter"
+                                                   text=""
+                                                   styleClass="destaque-counter" />
+                                        </children>
+                                    </HBox>
+                                </children>
+                            </VBox>
+
+                            <!-- Mensagens do Grupo -->
+                            <VBox spacing="8.0" VBox.vgrow="ALWAYS">
+                                <children>
+                                    <Label text="Mensagens do Grupo" styleClass="mensagens-title" />
+
+                                    <ListView fx:id="listMensagens" VBox.vgrow="ALWAYS" />
+                                </children>
+                            </VBox>
+
+                        </children>
+                    </VBox>
+
+                </children>
+            </GridPane>
+
+            <!-- FOOTER -->
+            <HBox alignment="CENTER_RIGHT">
+                <children>
+                    <Label text="© 2026 Sistema de Transporte Escolar - STE"
+                           styleClass="footer-text" />
+                </children>
+            </HBox>
+
+        </VBox>
+
+    </children>
+</AnchorPane>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<AnchorPane prefHeight="600.0" prefWidth="1000.0" style="-fx-background-color: linear-gradient(to bottom right, #4267F5, #9CE5DF);" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="javafx.controller.FXMLLoginController">
+
+    <children>
+
+        <!-- ELEMENTOS DECORATIVOS -->
+        <Circle fill="#3457E8" layoutX="100.0" layoutY="80.0" opacity="0.45" radius="220.0" />
+
+        <Circle fill="#9CE5DF" layoutX="880.0" layoutY="80.0" opacity="0.35" radius="180.0" />
+
+        <Circle fill="#3B5DF2" layoutX="890.0" layoutY="520.0" opacity="0.25" radius="160.0" />
+
+        <Circle fill="#9CE5DF" layoutX="160.0" layoutY="620.0" opacity="0.35" radius="170.0" />
+
+
+        <!-- CONTAINER CENTRAL -->
+        <HBox layoutX="130.0" layoutY="95.0" prefHeight="410.0" prefWidth="740.0" style="-fx-background-color: transparent;">
+
+            <children>
+
+                <!-- LADO ESQUERDO -->
+                <AnchorPane prefHeight="410.0" prefWidth="370.0" style="-fx-background-color: linear-gradient(to bottom right, #405DF4, #3049D9);">
+
+                    <children>
+
+                        <!-- LOGO -->
+                        <ImageView fitHeight="103.0" fitWidth="177.0" layoutX="50.0" layoutY="45.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@smj.png" />
+                            </image>
+                        </ImageView>
+
+                        <!-- TEXTO PRINCIPAL -->
+                        <Label layoutX="50.0" layoutY="190.0" style="-fx-text-fill: white; -fx-font-size: 38px; -fx-font-weight: bold;" text="Olá,&#10;bem-vindo!" />
+
+                        <Label layoutX="52.0" layoutY="300.0" style="-fx-text-fill: #DDE6FF; -fx-font-size: 13px;" text="Sistema de Transporte Escolar" />
+
+                        <Label layoutX="52.0" layoutY="322.0" style="-fx-text-fill: #DDE6FF; -fx-font-size: 13px;" text="Acesse sua conta para continuar." />
+
+                    </children>
+                </AnchorPane>
+
+
+                <!-- LADO DIREITO -->
+                <AnchorPane prefHeight="410.0" prefWidth="370.0" style="-fx-background-color: white;">
+
+                    <children>
+
+                        <VBox layoutX="65.0" layoutY="95.0" prefWidth="240.0" spacing="12.0">
+
+                            <children>
+
+                                <Label style="-fx-text-fill: #1A4D8F; -fx-font-size: 26px; -fx-font-weight: bold;" text="Login" />
+
+                                <Label style="-fx-text-fill: #7A8AA0; -fx-font-size: 12px;" text="Entre com seus dados de acesso" />
+
+                                <TextField fx:id="textFieldUsuario" onAction="#handleButtonEntrar" prefHeight="35.0" promptText="Usuário" style="-fx-background-color: white;                                                   -fx-border-color: #4267F5;                                                   -fx-border-width: 1.2px;                                                   -fx-border-radius: 2px;                                                   -fx-background-radius: 2px;                                                   -fx-padding: 0 10px;" />
+
+                                <PasswordField fx:id="passwordFieldSenha" onAction="#handleButtonEntrar" prefHeight="35.0" promptText="Senha" style="-fx-background-color: white;                                                       -fx-border-color: #4267F5;                                                       -fx-border-width: 1.2px;                                                       -fx-border-radius: 2px;                                                       -fx-background-radius: 2px;                                                       -fx-padding: 0 10px;" />
+
+                                <HBox alignment="CENTER_LEFT" spacing="40.0">
+                                    <children>
+                                        <CheckBox fx:id="checkBoxLembrar" style="-fx-text-fill: #5A6F90; -fx-font-size: 11px;" text="Lembrar" />
+
+                                        <Label style="-fx-text-fill: #4267F5; -fx-font-size: 11px;" text="Esqueceu a senha?" />
+                                    </children>
+                                </HBox>
+
+                                <HBox spacing="10.0">
+                                    <children>
+                                        <Button fx:id="buttonEntrar" defaultButton="true" onAction="#handleButtonEntrar" prefHeight="32.0" prefWidth="95.0" style="-fx-background-color: #4267F5;                                                        -fx-text-fill: white;                                                        -fx-font-weight: bold;                                                        -fx-background-radius: 2px;                                                        -fx-cursor: hand;" text="Entrar" />
+
+                                        <Button fx:id="buttonSair" onAction="#handleButtonSair" prefHeight="32.0" prefWidth="95.0" style="-fx-background-color: white;                                                        -fx-border-color: #4267F5;                                                        -fx-border-width: 1px;                                                        -fx-text-fill: #4267F5;                                                        -fx-font-weight: bold;                                                        -fx-background-radius: 2px;                                                        -fx-border-radius: 2px;                                                        -fx-cursor: hand;" text="Sair" />
+                                    </children>
+                                </HBox>
+
+                            </children>
+                        </VBox>
+
+                        <!-- RODAPÉ -->
+                        <HBox layoutX="65.0" layoutY="335.0" spacing="12.0">
+                            <children>
+                                <Label style="-fx-text-fill: #4267F5; -fx-font-size: 11px; -fx-font-weight: bold;" text="STE" />
+                                <Label style="-fx-text-fill: #7A8AA0; -fx-font-size: 11px;" text="Sistema de Transporte Escolar" />
+                            </children>
+                        </HBox>
+
+                    </children>
+                </AnchorPane>
+
+            </children>
+        </HBox>
+
+    </children>
+</AnchorPane>

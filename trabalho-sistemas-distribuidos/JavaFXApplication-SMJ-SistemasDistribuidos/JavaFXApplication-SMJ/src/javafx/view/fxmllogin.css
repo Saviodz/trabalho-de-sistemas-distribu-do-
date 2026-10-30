@@ -1,0 +1,205 @@
+/* ============================================================
+   fxmllogin.css  –  Tela de Login  |  Sistema de Transporte Escolar
+   Design: painel duplo azul/branco com círculos decorativos
+   ============================================================ */
+
+/* ─── ROOT / FUNDO ────────────────────────────────────────── */
+.login-root {
+    -fx-background-color: linear-gradient(
+        to bottom right,
+        #4facfe 0%,
+        #3a7bd5 40%,
+        #00c3ff 100%
+    );
+}
+
+/* ─── CÍRCULOS DECORATIVOS ────────────────────────────────── */
+.login-bg-circle-blue {
+    -fx-fill: rgba(30, 90, 220, 0.35);
+    -fx-stroke: transparent;
+}
+
+.login-bg-circle-light {
+    -fx-fill: rgba(100, 210, 255, 0.28);
+    -fx-stroke: transparent;
+}
+
+.login-bg-circle-soft {
+    -fx-fill: rgba(70, 170, 240, 0.22);
+    -fx-stroke: transparent;
+}
+
+/* ─── CONTAINER PRINCIPAL (HBox branco/card) ──────────────── */
+.login-container {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(20, 70, 180, 0.30), 32, 0.0, 0, 8);
+}
+
+/* ─── PAINEL ESQUERDO ─────────────────────────────────────── */
+.login-left {
+    -fx-background-color: linear-gradient(
+        to bottom right,
+        #3a7bd5 0%,
+        #4facfe 60%,
+        #00c3ff 100%
+    );
+    -fx-background-radius: 18 0 0 18;
+}
+
+/* ─── LOGO (ImageView não tem estilo direto, mas o container sim) */
+/* A logo é carregada pelo FXML; não há classe específica necessária */
+
+/* ─── TEXTOS DO LADO ESQUERDO ─────────────────────────────── */
+.login-welcome-title {
+    -fx-text-fill: white;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+    -fx-line-spacing: 4;
+    -fx-wrap-text: true;
+}
+
+.login-welcome-subtitle {
+    -fx-text-fill: rgba(255, 255, 255, 0.82);
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12.5px;
+    -fx-font-weight: normal;
+    -fx-wrap-text: true;
+}
+
+/* ─── PAINEL DIREITO ──────────────────────────────────────── */
+.login-right {
+    -fx-background-color: white;
+    -fx-background-radius: 0 18 18 0;
+}
+
+/* ─── TÍTULO DO FORMULÁRIO ────────────────────────────────── */
+.login-title {
+    -fx-text-fill: #1a1a2e;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.login-subtitle {
+    -fx-text-fill: #7a8499;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+    -fx-padding: 0 0 6 0;
+}
+
+/* ─── CAMPOS DE TEXTO / SENHA ─────────────────────────────── */
+.login-field {
+    -fx-background-color: white;
+    -fx-border-color: #3a7bd5;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-text-fill: #1a1a2e;
+    -fx-prompt-text-fill: #aab4c8;
+    -fx-padding: 6 10 6 10;
+}
+
+.login-field:focused {
+    -fx-border-color: #4facfe;
+    -fx-effect: dropshadow(gaussian, rgba(79, 172, 254, 0.40), 8, 0.0, 0, 2);
+}
+
+/* ─── CHECKBOX ────────────────────────────────────────────── */
+.login-checkbox {
+    -fx-text-fill: #4a5568;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+}
+
+.login-checkbox .box {
+    -fx-border-color: #3a7bd5;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+
+.login-checkbox:selected .mark {
+    -fx-background-color: white;
+}
+
+.login-checkbox:selected .box {
+    -fx-background-color: #3a7bd5;
+    -fx-border-color: #3a7bd5;
+}
+
+/* ─── LINK "ESQUECEU A SENHA?" ────────────────────────────── */
+.login-link {
+    -fx-text-fill: #3a7bd5;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.login-link:hover {
+    -fx-text-fill: #4facfe;
+    -fx-underline: true;
+}
+
+/* ─── BOTÃO PRIMÁRIO (Entrar) ─────────────────────────────── */
+.login-primary-button {
+    -fx-background-color: #3a7bd5;
+    -fx-text-fill: white;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+    -fx-border-width: 0;
+}
+
+.login-primary-button:hover {
+    -fx-background-color: #4facfe;
+    -fx-effect: dropshadow(gaussian, rgba(79, 172, 254, 0.50), 10, 0.0, 0, 3);
+}
+
+.login-primary-button:pressed {
+    -fx-background-color: #2a5fa8;
+    -fx-effect: none;
+}
+
+/* ─── BOTÃO SECUNDÁRIO (Sair) ─────────────────────────────── */
+.login-secondary-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #3a7bd5;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5;
+    -fx-border-color: #3a7bd5;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 5;
+    -fx-cursor: hand;
+}
+
+.login-secondary-button:hover {
+    -fx-background-color: #3a7bd5;
+    -fx-text-fill: white;
+}
+
+.login-secondary-button:pressed {
+    -fx-background-color: #2a5fa8;
+    -fx-text-fill: white;
+    -fx-border-color: #2a5fa8;
+}
+
+/* ─── RODAPÉ ──────────────────────────────────────────────── */
+.login-footer-title {
+    -fx-text-fill: #3a7bd5;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.login-footer-text {
+    -fx-text-fill: #aab4c8;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+}

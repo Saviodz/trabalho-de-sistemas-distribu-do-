@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "name": "▶ Iniciar Servidor Blockchain (Python)",
+      "program": "${workspaceFolder}/servidor-blockchain/iniciar_servidor.py",
+      "cwd": "${workspaceFolder}/servidor-blockchain",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "▶ Iniciar Servidor Blockchain (Node)",
+      "skipFiles": ["<node_internals>/**"],
+      "program": "${workspaceFolder}/servidor-blockchain/server.js",
+      "cwd": "${workspaceFolder}/servidor-blockchain",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "▶ Executar JavaFX SMJ (NetBeans)",
+      "request": "launch",
+      "mainClass": "javafx.Main",
+      "projectName": "JavaFXApplication-SMJ"
+    }
+  ]
+}
+

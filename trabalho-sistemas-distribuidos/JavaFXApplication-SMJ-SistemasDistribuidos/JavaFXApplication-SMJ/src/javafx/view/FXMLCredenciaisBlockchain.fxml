@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="720.0" prefWidth="1200.0"
+            xmlns="http://javafx.com/javafx/8"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafx.controller.FXMLCredenciaisBlockchainController"
+            style="-fx-background-color: #F4F7FB;">
+
+    <children>
+        <VBox layoutX="35.0" layoutY="25.0" prefWidth="1130.0" prefHeight="670.0" spacing="16.0">
+            <children>
+
+                <!-- CABEÇALHO PADRÃO STE -->
+                <HBox alignment="CENTER_LEFT" spacing="15.0">
+                    <children>
+                        <VBox spacing="4.0">
+                            <children>
+                                <Label text="Credenciais de Transporte Escolar"
+                                       style="-fx-text-fill: #123F78; -fx-font-size: 26px; -fx-font-weight: bold;" />
+                                <Label text="Emissão e gerenciamento de credenciais verificáveis na rede Ethereum (CTB Arts. 136–138)."
+                                       style="-fx-text-fill: #5A6F90; -fx-font-size: 13px;" />
+                            </children>
+                        </VBox>
+
+                        <Region HBox.hgrow="ALWAYS" />
+
+                        <Button fx:id="buttonIrVerificacao"
+                                mnemonicParsing="false"
+                                onAction="#handleIrVerificacao"
+                                prefHeight="36.0"
+                                text="🔍 Ir para Verificação de Embarque →"
+                                style="-fx-background-color: #0D9488; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 0 16 0 16; -fx-cursor: hand;" />
+
+                        <Button fx:id="buttonVoltar"
+                                mnemonicParsing="false"
+                                onAction="#handleVoltar"
+                                prefHeight="36.0"
+                                prefWidth="105.0"
+                                text="← Voltar"
+                                style="-fx-background-color: #FFFFFF; -fx-border-color: #B8CEEA; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-text-fill: #1A4D8F; -fx-font-weight: bold; -fx-cursor: hand;" />
+                    </children>
+                </HBox>
+
+                <!-- BARRA DE STATUS DA BLOCKCHAIN E CARTEIRA (LIMPO E SEM BOTÃO DE LIGAR SERVIDOR NA TELA) -->
+                <HBox alignment="CENTER_LEFT" spacing="14.0"
+                      style="-fx-background-color: #FFFFFF; -fx-border-color: #D0DFF0; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 10px 18px; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.06), 6, 0, 0, 2);">
+                    <children>
+                        <Label fx:id="labelIndicadorServidor"
+                               text="● Servidor: Verificando..."
+                               style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #5A6F90;" />
+
+                        <Button mnemonicParsing="false"
+                                onAction="#handleAtualizarEstado"
+                                prefHeight="30.0"
+                                text="🔄 Atualizar"
+                                style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 5px; -fx-background-radius: 5px; -fx-text-fill: #334155; -fx-font-size: 11px; -fx-cursor: hand;" />
+
+                        <Separator orientation="VERTICAL" />
+
+                        <Label text="Carteira:" style="-fx-text-fill: #475569; -fx-font-weight: bold; -fx-font-size: 12px;" />
+                        <ComboBox fx:id="comboBoxCarteira"
+                                  onAction="#handleTrocarCarteira"
+                                  prefWidth="220.0"
+                                  prefHeight="30.0" />
+
+                        <Button mnemonicParsing="false"
+                                onAction="#handleAbrirMetaMask"
+                                prefHeight="30.0"
+                                text="🦊 Conectar MetaMask"
+                                style="-fx-background-color: #FEF3C7; -fx-border-color: #FCD34D; -fx-border-radius: 5px; -fx-background-radius: 5px; -fx-text-fill: #92400E; -fx-font-weight: bold; -fx-font-size: 11px; -fx-cursor: hand;" />
+
+                        <Region HBox.hgrow="ALWAYS" />
+
+                        <Label fx:id="labelResumoKpi"
+                               text="Motoristas: - | Veículos: -"
+                               style="-fx-text-fill: #0D9488; -fx-font-weight: bold; -fx-font-size: 12px;" />
+                    </children>
+                </HBox>
+
+                <!-- CONTEÚDO PRINCIPAL: DOIS CARDS EQUILIBRADOS E MODERNOS -->
+                <HBox spacing="18.0" VBox.vgrow="ALWAYS">
+                    <children>
+
+                        <!-- CARD 1: FORMULÁRIO DE EMISSÃO (ESQUERDA) -->
+                        <VBox prefWidth="610.0" spacing="14.0"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #D0DFF0; -fx-border-radius: 10px; -fx-background-radius: 10px; -fx-padding: 22px; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.06), 8, 0, 0, 2);">
+                            <children>
+                                <VBox spacing="2.0">
+                                    <children>
+                                        <Label text="Emitir Nova Credencial de Condutor"
+                                               style="-fx-text-fill: #123F78; -fx-font-size: 16px; -fx-font-weight: bold;" />
+                                        <Label text="Grave uma credencial imutável na rede Ethereum conforme os requisitos do CTB Art. 138."
+                                               style="-fx-text-fill: #64748B; -fx-font-size: 12px;" />
+                                    </children>
+                                </VBox>
+
+                                <Separator />
+
+                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                    <children>
+                                        <Label text="Preenchimento Rápido:" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #334155;" />
+                                        <ComboBox fx:id="comboBoxPresetMotorista"
+                                                  onAction="#handleSelecionarPresetMotorista"
+                                                  prefWidth="390.0"
+                                                  promptText="Carregar motorista do SMJ / PostgreSQL..." />
+                                    </children>
+                                </HBox>
+
+                                <VBox spacing="10.0">
+                                    <children>
+                                        <VBox spacing="3.0">
+                                            <children>
+                                                <Label text="Nome Completo do Condutor:" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                                                <TextField fx:id="textFieldNomeMotorista" prefHeight="34.0" text="André Pereira" />
+                                            </children>
+                                        </VBox>
+
+                                        <HBox spacing="12.0">
+                                            <children>
+                                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="CPF:" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                                                        <TextField fx:id="textFieldCpfMotorista" prefHeight="34.0" text="444.555.666-77" />
+                                                    </children>
+                                                </VBox>
+                                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="Nº Registro CNH:" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                                                        <TextField fx:id="textFieldCnhMotorista" prefHeight="34.0" text="55443322110" />
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+
+                                        <HBox spacing="12.0">
+                                            <children>
+                                                <VBox spacing="3.0" prefWidth="140.0">
+                                                    <children>
+                                                        <Label text="Categoria CNH:" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                                                        <ComboBox fx:id="comboBoxCategoriaCnh" prefHeight="34.0" prefWidth="140.0" />
+                                                    </children>
+                                                </VBox>
+                                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="Validade da CNH:" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                                                        <TextField fx:id="textFieldValidadeCnh" prefHeight="34.0" text="2028-10-30" />
+                                                    </children>
+                                                </VBox>
+                                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="Validade Curso Escolar:" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                                                        <TextField fx:id="textFieldValidadeCurso" prefHeight="34.0" text="2028-10-30" />
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+
+                                        <CheckBox fx:id="checkBoxSemInfracao" selected="true"
+                                                  text="Declaro ausência de infração grave ou gravíssima nos últimos 12 meses (CTB Art. 138, IV)"
+                                                  style="-fx-font-size: 11px; -fx-text-fill: #334155;" />
+                                    </children>
+                                </VBox>
+
+                                <Region VBox.vgrow="ALWAYS" />
+
+                                <Button fx:id="buttonEmitirMotorista"
+                                        mnemonicParsing="false"
+                                        onAction="#handleEmitirMotorista"
+                                        maxWidth="1.7976931348623157E308"
+                                        prefHeight="40.0"
+                                        text="✍ Registrar Credencial na Blockchain Ethereum"
+                                        style="-fx-background-color: #1A4D8F; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 13px; -fx-background-radius: 6px; -fx-cursor: hand;" />
+                            </children>
+                        </VBox>
+
+                        <!-- CARD 2: CONSULTA, STATUS E GESTÃO (DIREITA) -->
+                        <VBox HBox.hgrow="ALWAYS" spacing="14.0"
+                              style="-fx-background-color: #FFFFFF; -fx-border-color: #D0DFF0; -fx-border-radius: 10px; -fx-background-radius: 10px; -fx-padding: 22px; -fx-effect: dropshadow(gaussian, rgba(26,77,143,0.06), 8, 0, 0, 2);">
+                            <children>
+                                <VBox spacing="2.0">
+                                    <children>
+                                        <Label text="Consultar e Gerenciar Situação On-Chain"
+                                               style="-fx-text-fill: #123F78; -fx-font-size: 16px; -fx-font-weight: bold;" />
+                                        <Label text="Pesquise uma credencial pelo ID on-chain e execute ações de controle."
+                                               style="-fx-text-fill: #64748B; -fx-font-size: 12px;" />
+                                    </children>
+                                </VBox>
+
+                                <Separator />
+
+                                <!-- BARRA DE BUSCA RÁPIDA -->
+                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                    <children>
+                                        <Label text="ID Motorista:" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                                        <TextField fx:id="textFieldIdBusca" prefWidth="70.0" prefHeight="34.0" text="1" />
+                                        <Button onAction="#handleBuscarMotorista"
+                                                prefHeight="34.0"
+                                                text="🔍 Consultar"
+                                                style="-fx-background-color: #1A4D8F; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 12px; -fx-background-radius: 6px; -fx-cursor: hand;" />
+                                    </children>
+                                </HBox>
+
+                                <!-- PAINEL VISUAL DE STATUS DA CREDENCIAL -->
+                                <VBox fx:id="boxDetalheMotorista" spacing="8.0"
+                                      style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 14px;">
+                                    <children>
+                                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                            <children>
+                                                <Label fx:id="labelNomeConsultado"
+                                                       text="Ricardo Mendes"
+                                                       style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0F172A;" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="labelBadgeStatus"
+                                                       text="● CREDENCIAL ATIVA"
+                                                       style="-fx-background-color: #DCFCE7; -fx-text-fill: #166534; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 4 10 4 10; -fx-background-radius: 12px;" />
+                                            </children>
+                                        </HBox>
+
+                                        <Label fx:id="labelDadosConsultados"
+                                               text="Categoria: D | CNH Válida até: 31/12/2027 | Curso Escolar: 30/06/2028"
+                                               style="-fx-text-fill: #475569; -fx-font-size: 12px;" />
+
+                                        <Label fx:id="labelDiagnosticoConsultado"
+                                               text="Diagnóstico CTB: Credencial ativa e regular perante o CTB Art. 138"
+                                               style="-fx-text-fill: #0D9488; -fx-font-weight: bold; -fx-font-size: 12px;" />
+                                    </children>
+                                </VBox>
+
+                                <!-- AÇÕES DE CONTROLE DE CICLO DE VIDA -->
+                                <VBox spacing="8.0">
+                                    <children>
+                                        <Label text="Ações Administrativas na Blockchain:"
+                                               style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #334155;" />
+
+                                        <HBox spacing="10.0">
+                                            <children>
+                                                <Button onAction="#handleSuspenderMotorista"
+                                                        HBox.hgrow="ALWAYS"
+                                                        maxWidth="1.7976931348623157E308"
+                                                        prefHeight="34.0"
+                                                        text="⏸ Suspender"
+                                                        style="-fx-background-color: #FEF3C7; -fx-border-color: #FCD34D; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-text-fill: #92400E; -fx-font-weight: bold; -fx-cursor: hand;" />
+
+                                                <Button onAction="#handleRenovarMotorista"
+                                                        HBox.hgrow="ALWAYS"
+                                                        maxWidth="1.7976931348623157E308"
+                                                        prefHeight="34.0"
+                                                        text="🔄 Renovar / Ativar"
+                                                        style="-fx-background-color: #DCFCE7; -fx-border-color: #86EFAC; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-text-fill: #166534; -fx-font-weight: bold; -fx-cursor: hand;" />
+
+                                                <Button onAction="#handleRevogarMotorista"
+                                                        HBox.hgrow="ALWAYS"
+                                                        maxWidth="1.7976931348623157E308"
+                                                        prefHeight="34.0"
+                                                        text="🚫 Revogar"
+                                                        style="-fx-background-color: #FEE2E2; -fx-border-color: #FCA5A5; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-text-fill: #991B1B; -fx-font-weight: bold; -fx-cursor: hand;" />
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+
+                                <Region VBox.vgrow="ALWAYS" />
+
+                                <!-- FEEDBACK DA TRANSAÇÃO -->
+                                <VBox spacing="4.0"
+                                      style="-fx-background-color: #F1F5F9; -fx-border-color: #E2E8F0; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-padding: 10px 14px;">
+                                    <children>
+                                        <Label text="Último Registro na Blockchain:"
+                                               style="-fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #64748B;" />
+                                        <Label fx:id="labelFeedbackTx"
+                                               text="Nenhuma transação executada nesta sessão."
+                                               wrapText="true"
+                                               style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 11px; -fx-text-fill: #0F172A;" />
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+
+                    </children>
+                </HBox>
+
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

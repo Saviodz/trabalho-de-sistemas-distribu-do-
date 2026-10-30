@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="720.0" prefWidth="1200.0"
+            styleClass="root-pane"
+            xmlns="http://javafx.com/javafx/8"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="javafx.controller.FXMLTelaInicialController">
+
+    <children>
+
+        <!-- MENU LATERAL -->
+        <VBox layoutX="0.0" layoutY="0.0"
+              prefHeight="720.0"
+              prefWidth="250.0"
+              spacing="16.0"
+              styleClass="sidebar">
+
+            <padding>
+                <Insets top="28.0" right="20.0" bottom="22.0" left="20.0" />
+            </padding>
+
+            <!-- LOGO -->
+            <StackPane prefHeight="150.0" prefWidth="210.0" styleClass="logo-box">
+                <children>
+                    <VBox alignment="CENTER" spacing="8.0">
+                        <children>
+                            <ImageView fitHeight="90.0"
+                                       fitWidth="170.0"
+                                       pickOnBounds="true"
+                                       preserveRatio="true">
+                                <image>
+                                    <Image url="@smj.png" />
+                                </image>
+                            </ImageView>
+
+                            <Label text="STE" styleClass="sidebar-logo-title" />
+                            <Label text="Sistema de Transporte Escolar"
+                                   wrapText="true"
+                                   styleClass="sidebar-logo-subtitle" />
+                        </children>
+                    </VBox>
+                </children>
+            </StackPane>
+
+            <!-- CONFIGURAÇÕES -->
+            <Button text="Configurações"
+                    onAction="#handleConfiguracoes"
+                    prefHeight="42.0"
+                    prefWidth="210.0"
+                    styleClass="sidebar-menu-button" />
+
+            <Button text="Mural de Avisos"
+                    onAction="#handleMuralDeAvisos"
+                    prefHeight="42.0"
+                    prefWidth="210.0"
+                    styleClass="sidebar-menu-button" />
+
+            <Button text="Consulta gRPC"
+                    onAction="#handleConsultaGrpc"
+                    prefHeight="42.0"
+                    prefWidth="210.0"
+                    styleClass="sidebar-menu-button" />
+
+            <Button text="Credenciais Blockchain"
+                    onAction="#handleCredenciaisBlockchain"
+                    prefHeight="42.0"
+                    prefWidth="210.0"
+                    styleClass="sidebar-menu-button" />
+
+            <Button text="Verificar Blockchain"
+                    onAction="#handleVerificacaoBlockchain"
+                    prefHeight="42.0"
+                    prefWidth="210.0"
+                    styleClass="sidebar-menu-button" />
+
+            <Region VBox.vgrow="ALWAYS" />
+
+            <!-- USUÁRIO -->
+            <VBox prefWidth="210.0" spacing="5.0" styleClass="user-box">
+                <padding>
+                    <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+                </padding>
+
+                <children>
+                    <Label text="Usuário" styleClass="user-title" />
+                    <Label text="Administrador" styleClass="user-subtitle" />
+                    <Label text="● Online" styleClass="user-online" />
+                </children>
+            </VBox>
+
+            <Button fx:id="buttonSair"
+                    onAction="#handleSair"
+                    prefHeight="46.0"
+                    prefWidth="210.0"
+                    styleClass="exit-button"
+                    text="Sair do Sistema" />
+
+        </VBox>
+
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <VBox layoutX="250.0" layoutY="0.0"
+              prefHeight="720.0"
+              prefWidth="950.0"
+              spacing="24.0"
+              styleClass="content-pane">
+
+            <padding>
+                <Insets top="42.0" right="48.0" bottom="28.0" left="48.0" />
+            </padding>
+
+            <!-- TOPO -->
+            <HBox alignment="CENTER_LEFT" spacing="24.0">
+                <children>
+
+                    <VBox spacing="7.0">
+                        <children>
+                            <Label text="Sistema de Transporte Escolar" styleClass="main-title" />
+                            <Label text="Bem-vindo! Selecione uma opção para continuar."
+                                   styleClass="page-subtitle" />
+                        </children>
+                    </VBox>
+
+                    <Region HBox.hgrow="ALWAYS" />
+
+                    <TextField promptText="Buscar funcionalidades..."
+                               prefWidth="330.0"
+                               prefHeight="38.0"
+                               styleClass="search-field" />
+
+                    <Label text="🔔" styleClass="notification-icon" />
+
+                </children>
+            </HBox>
+
+            <Separator />
+
+            <!-- TÍTULO DA SEÇÃO -->
+            <VBox spacing="4.0">
+                <children>
+                    <Label text="Serviços e Operações" styleClass="section-title" />
+                    <Label text="Acesse rapidamente as funcionalidades do sistema."
+                           styleClass="section-subtitle" />
+                </children>
+            </VBox>
+
+            <!-- CARDS -->
+            <GridPane hgap="22.0" vgap="22.0" maxWidth="860.0">
+
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="50.0" />
+                    <ColumnConstraints percentWidth="50.0" />
+                </columnConstraints>
+
+                <rowConstraints>
+                    <RowConstraints prefHeight="105.0" />
+                    <RowConstraints prefHeight="105.0" />
+                    <RowConstraints prefHeight="105.0" />
+                    <RowConstraints prefHeight="105.0" />
+                </rowConstraints>
+
+                <children>
+
+                    <Button fx:id="buttonCadastrarAluno"
+                            onAction="#handleCadastrarAluno"
+                            prefHeight="105.0"
+                            maxWidth="1.7976931348623157E308"
+                            styleClass="menu-card"
+                            text="Cadastrar Aluno&#10;Realize o cadastro, a consulta, a atualização e a exclusão de alunos do sistema."
+                            wrapText="true"
+                            GridPane.columnIndex="0"
+                            GridPane.rowIndex="0" />
+
+                    <Button fx:id="buttonCadastrarMotorista"
+                            onAction="#handleCadastrarMotorista"
+                            prefHeight="105.0"
+                            maxWidth="1.7976931348623157E308"
+                            styleClass="menu-card"
+                            text="Cadastrar Motorista&#10;Gerencie os dados dos motoristas, incluindo documentação, contato e situação cadastral."
+                            wrapText="true"
+                            GridPane.columnIndex="1"
+                            GridPane.rowIndex="0" />
+
+                    <Button fx:id="buttonRegistrarAcesso"
+                            onAction="#handleRegistrarAcesso"
+                            prefHeight="105.0"
+                            maxWidth="1.7976931348623157E308"
+                            styleClass="menu-card"
+                            text="Registrar Acesso&#10;Controle a entrada e a saída dos alunos, registrando movimentações de forma rápida e segura."
+                            wrapText="true"
+                            GridPane.columnIndex="0"
+                            GridPane.rowIndex="1" />
+
+                    <Button fx:id="buttonRegistroViagem"
+                            onAction="#handleRegistroViagem"
+                            prefHeight="105.0"
+                            maxWidth="1.7976931348623157E308"
+                            styleClass="menu-card"
+                            text="Registro de Viagem&#10;Cadastre, acompanhe e finalize viagens, mantendo o histórico operacional do transporte."
+                            wrapText="true"
+                            GridPane.columnIndex="1"
+                            GridPane.rowIndex="1" />
+
+                    <Button fx:id="buttonGrafico"
+                            onAction="#handleGrafico"
+                            prefHeight="105.0"
+                            maxWidth="1.7976931348623157E308"
+                            styleClass="menu-card"
+                            text="Gráficos&#10;Visualize indicadores e estatísticas de acessos, viagens e cadastros do sistema."
+                            wrapText="true"
+                            GridPane.columnIndex="0"
+                            GridPane.rowIndex="2" />
+
+                    <Button fx:id="buttonRelatorio"
+                            onAction="#handleRelatorio"
+                            prefHeight="105.0"
+                            maxWidth="1.7976931348623157E308"
+                            styleClass="menu-card"
+                            text="Relatórios&#10;Emita relatórios gerenciais com informações consolidadas para consulta, análise e tomada de decisão."
+                            wrapText="true"
+                            GridPane.columnIndex="1"
+                            GridPane.rowIndex="2" />
+
+                    <Button fx:id="buttonConsultaGrpc"
+                            onAction="#handleConsultaGrpc"
+                            prefHeight="105.0"
+                            maxWidth="1.7976931348623157E308"
+                            styleClass="menu-card"
+                            text="Consulta gRPC&#10;Consulte dados detalhados de viagens, alunos e motoristas via servidor gRPC (Python)."
+                            wrapText="true"
+                            GridPane.columnIndex="0"
+                            GridPane.rowIndex="3" />
+
+                    <Button fx:id="buttonBlockchain"
+                            onAction="#handleCredenciaisBlockchain"
+                            prefHeight="105.0"
+                            maxWidth="1.7976931348623157E308"
+                            styleClass="menu-card"
+                            text="Credenciais Blockchain (Ethereum)&#10;Emita, vistorie e verifique credenciais de motoristas e veículos na Ethereum via MetaMask."
+                            wrapText="true"
+                            GridPane.columnIndex="1"
+                            GridPane.rowIndex="3" />
+
+                </children>
+            </GridPane>
+
+            <!-- PAINEL INFERIOR -->
+            <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="bottom-info-card">
+                <children>
+                    <VBox spacing="4.0">
+                        <children>
+                            <Label text="Gestão segura e eficiente" styleClass="bottom-title" />
+                            <Label text="Controle de acessos, viagens e informações com segurança e confiabilidade."
+                                   styleClass="bottom-subtitle" />
+                        </children>
+                    </VBox>
+                </children>
+            </HBox>
+
+            <Region VBox.vgrow="ALWAYS" />
+
+            <HBox alignment="CENTER_RIGHT">
+                <children>
+                    <Label text="© 2026 Sistema de Transporte Escolar - STE"
+                           styleClass="footer-text" />
+                </children>
+            </HBox>
+
+        </VBox>
+
+    </children>
+</AnchorPane>

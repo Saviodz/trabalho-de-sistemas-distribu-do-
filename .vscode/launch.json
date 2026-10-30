@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "name": "▶ Iniciar Servidor Blockchain (Python)",
+      "program": "${workspaceFolder}/trabalho-sistemas-distribuidos/servidor-blockchain/iniciar_servidor.py",
+      "cwd": "${workspaceFolder}/trabalho-sistemas-distribuidos/servidor-blockchain",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "▶ Iniciar Servidor Blockchain (Node)",
+      "skipFiles": ["<node_internals>/**"],
+      "program": "${workspaceFolder}/trabalho-sistemas-distribuidos/servidor-blockchain/server.js",
+      "cwd": "${workspaceFolder}/trabalho-sistemas-distribuidos/servidor-blockchain",
+      "console": "integratedTerminal"
+    }
+  ]
+}
