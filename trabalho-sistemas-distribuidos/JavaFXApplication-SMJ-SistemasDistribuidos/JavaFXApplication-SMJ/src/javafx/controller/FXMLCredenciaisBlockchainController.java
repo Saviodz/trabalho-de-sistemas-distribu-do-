@@ -145,10 +145,15 @@ public class FXMLCredenciaisBlockchainController implements Initializable {
                 final StatusBlockchain st = BlockchainServiceClient.obterStatus();
                 Platform.runLater(() -> {
                     if (st.online) {
-                        labelIndicadorServidor.setText("● Servidor: Online (Porta 3001)");
+                        labelIndicadorServidor.setText("● Online | " + st.accountLabel);
                         labelIndicadorServidor.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #16A34A;");
                         labelResumoKpi.setText("Condutores: " + st.motoristasAptos + "/" + st.totalMotoristas + " aptos"
                                 + " | Veículos: " + st.veiculosAptos + "/" + st.totalVeiculos + " aptos");
+                        if (st.accountLabel != null && st.accountLabel.startsWith("MetaMask")) {
+                            inicializando = true;
+                            comboBoxCarteira.getSelectionModel().select(4);
+                            inicializando = false;
+                        }
                     } else {
                         labelIndicadorServidor.setText("● Servidor: Offline (Inicie o servidor em servidor-blockchain)");
                         labelIndicadorServidor.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #DC2626;");
@@ -197,7 +202,12 @@ public class FXMLCredenciaisBlockchainController implements Initializable {
         final String valCurso = textFieldValidadeCurso.getText().trim();
         final boolean semInf = checkBoxSemInfracao.isSelected();
 
-        labelFeedbackTx.setText("Enviando transação para a rede Ethereum...");
+        String carteiraSel = comboBoxCarteira.getValue();
+        if (carteiraSel != null && carteiraSel.startsWith("METAMASK")) {
+            labelFeedbackTx.setText("Aguardando confirmação da transação no popup do MetaMask...");
+        } else {
+            labelFeedbackTx.setText("Enviando transação para a rede Ethereum...");
+        }
         new Thread(() -> {
             try {
                 final String res = BlockchainServiceClient.cadastrarMotorista(
@@ -272,7 +282,12 @@ public class FXMLCredenciaisBlockchainController implements Initializable {
         } catch (Exception ignored) {}
 
         final int idFinal = id;
-        labelFeedbackTx.setText("Executando " + acao + " na Blockchain...");
+        String carteiraSel = comboBoxCarteira.getValue();
+        if (carteiraSel != null && carteiraSel.startsWith("METAMASK")) {
+            labelFeedbackTx.setText("Aguardando assinatura de " + acao + " no popup do MetaMask...");
+        } else {
+            labelFeedbackTx.setText("Executando " + acao + " na Blockchain...");
+        }
         new Thread(() -> {
             try {
                 final String res = BlockchainServiceClient.alterarStatusMotorista(idFinal, acao, motivo);

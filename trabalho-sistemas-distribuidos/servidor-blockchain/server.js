@@ -15,11 +15,17 @@ const SALT_LGPD = 'SMJ-IFES-2026-SECRET-SALT';
 
 let ethers = null;
 let provider = null;
+let allAccounts = [];
 let adminSigner = null;
 let currentSigner = null;
 let activeAccountLabel = 'Emissor Oficial (Conta Hardhat #0)';
+let walletMode = 'LOCAL';
+let metamaskConnectedAddress = null;
+let pendingTx = null;
+let pendingTxSeq = 1;
 let credenciaisContract = null;
 let contractAddress = null;
+let contractAbi = null;
 let hardhatProcess = null;
 
 // Verifica se uma porta TCP está ouvindo
@@ -144,16 +150,21 @@ async function initBlockchain() {
     throw new Error('Nenhuma conta disponível no nó Hardhat.');
   }
 
+  allAccounts = accounts;
   adminSigner = accounts[0];
   currentSigner = adminSigner;
 
+  const emissorAddr = accounts[1] ? accounts[1].address : adminSigner.address;
+  const vistoriadorAddr = accounts[2] ? accounts[2].address : adminSigner.address;
+
   const artifact = ensureArtifact();
+  contractAbi = artifact.abi;
   console.log('[Contrato] Fazendo deploy do contrato CredenciaisSMJ...');
   const factory = new ethers.ContractFactory(artifact.abi, artifact.bytecode, adminSigner);
   credenciaisContract = await factory.deploy(
     adminSigner.address,
-    adminSigner.address,
-    adminSigner.address
+    emissorAddr,
+    vistoriadorAddr
   );
   await credenciaisContract.waitForDeployment();
   contractAddress = await credenciaisContract.getAddress();
@@ -301,6 +312,46 @@ async function seedInitialData() {
   console.log('[Seed] Dados iniciais inseridos com sucesso na Blockchain Ethereum!');
 }
 
+// Helper: Envia transação para assinatura real no MetaMask (ponte navegador <-> JavaFX)
+function requestMetaMaskSignature(method, args, description) {
+  return new Promise((resolve, reject) => {
+    if (!metamaskConnectedAddress) {
+      reject(new Error('Carteira MetaMask não conectada. Clique em "🦊 Conectar MetaMask" e conecte no navegador.'));
+      return;
+    }
+    if (pendingTx) {
+      reject(new Error('Já existe uma transação aguardando assinatura no MetaMask.'));
+      return;
+    }
+
+    const id = pendingTxSeq++;
+    const timeout = setTimeout(() => {
+      if (pendingTx && pendingTx.id === id) {
+        pendingTx = null;
+        reject(new Error('Tempo esgotado (90s) aguardando confirmação no popup do MetaMask.'));
+      }
+    }, 90000);
+
+    pendingTx = {
+      id,
+      method,
+      args,
+      description,
+      claimed: false,
+      resolve: (data) => {
+        clearTimeout(timeout);
+        pendingTx = null;
+        resolve(data);
+      },
+      reject: (err) => {
+        clearTimeout(timeout);
+        pendingTx = null;
+        reject(err);
+      }
+    };
+  });
+}
+
 // Helpers de Leitura de Body HTTP
 function getRequestBody(req) {
   return new Promise((resolve, reject) => {
@@ -376,11 +427,41 @@ const server = http.createServer(async (req, res) => {
       const params = querystring.parse(body);
       const modo = params.modo || 'local';
 
-      if (modo === 'local' || modo === 'admin') {
-        currentSigner = adminSigner;
+      if (modo === 'local' || modo === 'admin' || modo === 'CONTA_0_ADMIN') {
+        walletMode = 'LOCAL';
+        currentSigner = allAccounts[0] || adminSigner;
+        credenciaisContract = credenciaisContract.connect(currentSigner);
         activeAccountLabel = 'Emissor Oficial (Conta Hardhat #0)';
         res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('OK: Conta alterada para Emissor Oficial Local.');
+        res.end('OK: Conta alterada para Admin (Hardhat #0).');
+      } else if (modo === 'CONTA_1_DETRAN' && allAccounts[1]) {
+        walletMode = 'LOCAL';
+        currentSigner = allAccounts[1];
+        credenciaisContract = credenciaisContract.connect(currentSigner);
+        activeAccountLabel = 'DETRAN Emissor (Conta Hardhat #1)';
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('OK: Conta alterada para DETRAN (Hardhat #1).');
+      } else if (modo === 'CONTA_2_VISTORIADOR' && allAccounts[2]) {
+        walletMode = 'LOCAL';
+        currentSigner = allAccounts[2];
+        credenciaisContract = credenciaisContract.connect(currentSigner);
+        activeAccountLabel = 'Vistoriador INMETRO (Conta Hardhat #2)';
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('OK: Conta alterada para Vistoriador (Hardhat #2).');
+      } else if (modo === 'CONTA_3_CIDADAO' && allAccounts[3]) {
+        walletMode = 'LOCAL';
+        currentSigner = allAccounts[3];
+        credenciaisContract = credenciaisContract.connect(currentSigner);
+        activeAccountLabel = 'Cidadão Sem Papel (Conta Hardhat #3)';
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('OK: Conta alterada para Cidadão sem permissão (Hardhat #3).');
+      } else if (modo === 'METAMASK') {
+        walletMode = 'METAMASK';
+        activeAccountLabel = metamaskConnectedAddress
+          ? `MetaMask (${metamaskConnectedAddress.substring(0, 6)}...${metamaskConnectedAddress.substring(38)})`
+          : 'MetaMask (Aguardando conexão no navegador)';
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('OK: Modo MetaMask ativado. Transações do JavaFX serão assinadas na extensão MetaMask.');
       } else {
         res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('OK: Modo selecionado: ' + modo);
@@ -441,6 +522,22 @@ const server = http.createServer(async (req, res) => {
       const cnhHash = ethers.keccak256(ethers.toUtf8Bytes(cnh + ':' + SALT_LGPD));
       const docHash = ethers.keccak256(ethers.toUtf8Bytes(`DOC_${codigoSmj}_${Date.now()}`));
 
+      if (walletMode === 'METAMASK') {
+        try {
+          const mmRes = await requestMetaMaskSignature(
+            'cadastrarMotorista',
+            [codigoSmj, nome, cpfHash, cnhHash, categoria, validadeCnhEpoch, validadeCursoEpoch, semInfracao, docHash],
+            `Cadastrar Motorista "${nome}" (Cat. ${categoria})`
+          );
+          res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end(`SUCESSO: Assinado via MetaMask (${mmRes.from.substring(0, 10)}...) no bloco #${mmRes.blockNumber} (Tx: ${mmRes.txHash.substring(0, 18)}...)`);
+        } catch (mmErr) {
+          res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('ERRO MetaMask: ' + (mmErr.message || mmErr));
+        }
+        return;
+      }
+
       const tx = await credenciaisContract.cadastrarMotorista(
         codigoSmj,
         nome,
@@ -473,6 +570,35 @@ const server = http.createServer(async (req, res) => {
       if (!id || id <= 0) {
         res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('ERRO: ID de motorista inválido.');
+        return;
+      }
+
+      if (walletMode === 'METAMASK') {
+        try {
+          let mmRes;
+          if (acao === 'suspender') {
+            mmRes = await requestMetaMaskSignature('suspenderMotorista', [id, motivo], `Suspender Motorista #${id}`);
+          } else if (acao === 'revogar') {
+            mmRes = await requestMetaMaskSignature('revogarMotorista', [id, motivo], `Revogar Motorista #${id}`);
+          } else if (acao === 'renovar' || acao === 'reativar') {
+            const novaCnh = Math.floor(Date.now() / 1000) + 365 * 24 * 3600 * 3;
+            const novoCurso = Math.floor(Date.now() / 1000) + 365 * 24 * 3600 * 2;
+            mmRes = await requestMetaMaskSignature(
+              'renovarCredencialMotorista',
+              [id, novaCnh, novoCurso, true, ethers.ZeroHash, motivo],
+              `Renovar Credencial Motorista #${id}`
+            );
+          } else {
+            res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end('ERRO: Ação desconhecida: ' + acao);
+            return;
+          }
+          res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end(`SUCESSO: Status #${id} assinado via MetaMask no bloco #${mmRes.blockNumber} (Tx: ${mmRes.txHash.substring(0, 18)}...)`);
+        } catch (mmErr) {
+          res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('ERRO MetaMask: ' + (mmErr.message || mmErr));
+        }
         return;
       }
 
@@ -611,26 +737,85 @@ const server = http.createServer(async (req, res) => {
     }
 
     // -------------------------------------------------------------
-    // POST /api/metamask-sync - Sincroniza conta conectada no MetaMask
+    // GET /api/config - Configuração do contrato para Frontend Web3
+    // -------------------------------------------------------------
+    if (req.method === 'GET' && pathname === '/api/config') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({
+        contractAddress,
+        abi: contractAbi,
+        rpcUrl: RPC_URL,
+        chainId: 31337,
+        chainIdHex: '0x7a69',
+        saltLgpd: SALT_LGPD
+      }));
+      return;
+    }
+
+    // -------------------------------------------------------------
+    // POST /api/metamask-sync - Concede papéis e ETH de teste à conta MetaMask
     // -------------------------------------------------------------
     if (req.method === 'POST' && pathname === '/api/metamask-sync') {
       const body = await getRequestBody(req);
-      const params = querystring.parse(body);
-      const address = params.address || '';
+      let address = '';
+      try {
+        const json = JSON.parse(body);
+        address = json.address || '';
+      } catch (e) {
+        const params = querystring.parse(body);
+        address = params.address || '';
+      }
 
       if (address && ethers.isAddress(address)) {
+        metamaskConnectedAddress = address;
+        walletMode = 'METAMASK';
         activeAccountLabel = `MetaMask (${address.substring(0, 6)}...${address.substring(38)})`;
-        // Atribui papéis à conta MetaMask caso ainda não possua
+        const adminContract = credenciaisContract.connect(adminSigner);
+        let rolesGranted = false;
+        let funded = false;
+
         try {
           const EMISSOR_ROLE = ethers.keccak256(ethers.toUtf8Bytes('EMISSOR_MOTORISTA_ROLE'));
           const VISTORIADOR_ROLE = ethers.keccak256(ethers.toUtf8Bytes('VISTORIADOR_ROLE'));
-          await credenciaisContract.grantRole(EMISSOR_ROLE, address);
-          await credenciaisContract.grantRole(VISTORIADOR_ROLE, address);
+          const hasEmissor = await adminContract.hasRole(EMISSOR_ROLE, address);
+          if (!hasEmissor) {
+            const tx1 = await adminContract.grantRole(EMISSOR_ROLE, address);
+            await tx1.wait();
+            rolesGranted = true;
+          }
+          const hasVistoriador = await adminContract.hasRole(VISTORIADOR_ROLE, address);
+          if (!hasVistoriador) {
+            const tx2 = await adminContract.grantRole(VISTORIADOR_ROLE, address);
+            await tx2.wait();
+            rolesGranted = true;
+          }
         } catch (e) {
-          // ignora se já tiver papel
+          console.error('[MetaMask Sync] Aviso ao atribuir papéis:', e.message);
         }
+
+        // Envia 10 ETH de teste na rede local Hardhat se o saldo for menor que 1 ETH
+        try {
+          const bal = await provider.getBalance(address);
+          if (bal < ethers.parseEther('1.0')) {
+            const txFund = await adminSigner.sendTransaction({
+              to: address,
+              value: ethers.parseEther('10.0')
+            });
+            await txFund.wait();
+            funded = true;
+          }
+        } catch (e) {
+          console.error('[MetaMask Sync] Aviso ao enviar ETH de teste:', e.message);
+        }
+
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ success: true, address, label: activeAccountLabel }));
+        res.end(JSON.stringify({
+          success: true,
+          address,
+          label: activeAccountLabel,
+          rolesGranted,
+          funded
+        }));
       } else {
         res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ success: false, error: 'Endereço inválido' }));
@@ -639,165 +824,79 @@ const server = http.createServer(async (req, res) => {
     }
 
     // -------------------------------------------------------------
-    // GET /metamask - Painel Web3 limpo para conexão MetaMask
+    // Ponte de Assinatura Real MetaMask <-> JavaFX (NetBeans)
     // -------------------------------------------------------------
-    if (req.method === 'GET' && pathname === '/metamask') {
-      const html = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel Web3 MetaMask - SMJ Transporte Escolar</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: #f1f5f9; color: #1e293b; padding: 30px 20px; }
-    .container { max-width: 720px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(0,0,0,0.06); padding: 28px; }
-    .header { border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; }
-    .title { font-size: 20px; font-weight: 700; color: #0f172a; }
-    .badge-net { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
-    .row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
-    .label { color: #64748b; font-weight: 500; }
-    .val { font-weight: 600; color: #0f172a; word-break: break-all; font-family: monospace; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 12px 18px; font-size: 15px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s ease; margin-bottom: 12px; }
-    .btn-metamask { background: #f97316; color: white; }
-    .btn-metamask:hover { background: #ea580c; }
-    .btn-sync { background: #2563eb; color: white; }
-    .btn-sync:hover { background: #1d4ed8; }
-    .alert { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-top: 16px; display: none; }
-    .alert-success { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    .alert-warn { background: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div>
-        <div class="title">SMJ Transporte Escolar - Painel Web3</div>
-        <div style="font-size: 13px; color: #64748b; margin-top: 4px;">Ponte de Integração MetaMask para a Aplicação Desktop</div>
-      </div>
-      <span class="badge-net">Hardhat Local (31337)</span>
-    </div>
+    if (req.method === 'GET' && pathname === '/api/pending-tx') {
+      if (pendingTx && !pendingTx.claimed) {
+        pendingTx.claimed = true;
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          pending: {
+            id: pendingTx.id,
+            method: pendingTx.method,
+            args: pendingTx.args,
+            description: pendingTx.description
+          }
+        }));
+      } else {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ pending: null }));
+      }
+      return;
+    }
 
-    <div class="card">
-      <div class="row">
-        <span class="label">Contrato CredenciaisSMJ:</span>
-        <span class="val" id="contractAddr">${contractAddress}</span>
-      </div>
-      <div class="row">
-        <span class="label">RPC Local:</span>
-        <span class="val">http://127.0.0.1:8545</span>
-      </div>
-      <div class="row">
-        <span class="label">Chain ID:</span>
-        <span class="val">31337 (0x7a69)</span>
-      </div>
-    </div>
+    if (req.method === 'POST' && pathname === '/api/pending-tx/result') {
+      const body = await getRequestBody(req);
+      let payload = {};
+      try {
+        payload = JSON.parse(body);
+      } catch (e) {}
 
-    <div class="card">
-      <div class="row">
-        <span class="label">Conta MetaMask Conectada:</span>
-        <span class="val" id="userAddress">Não conectada</span>
-      </div>
-      <div class="row">
-        <span class="label">Saldo da Conta:</span>
-        <span class="val" id="userBalance">-</span>
-      </div>
-      <div class="row">
-        <span class="label">Papéis Atribuídos:</span>
-        <span class="val" id="userRoles">-</span>
-      </div>
-    </div>
+      if (pendingTx && pendingTx.id === payload.id) {
+        if (payload.success) {
+          pendingTx.resolve(payload);
+        } else {
+          pendingTx.reject(new Error(payload.error || 'Transação rejeitada no MetaMask'));
+        }
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true }));
+      return;
+    }
 
-    <button class="btn btn-metamask" id="btnConnect" onclick="connectMetaMask()">🦊 Conectar MetaMask</button>
-    <button class="btn btn-sync" id="btnSync" onclick="syncWithDesktop()" disabled>🔄 Sincronizar Carteira com o Sistema SMJ</button>
-
-    <div id="statusAlert" class="alert"></div>
-  </div>
-
-  <script>
-    let activeAccount = null;
-
-    async function connectMetaMask() {
-      const alert = document.getElementById('statusAlert');
-      if (typeof window.ethereum === 'undefined') {
-        alert.className = 'alert alert-warn';
-        alert.innerText = 'MetaMask não detectado! Instale a extensão MetaMask no seu navegador.';
-        alert.style.display = 'block';
+    // -------------------------------------------------------------
+    // Bundle local do ethers.js v6 para o navegador (funciona offline)
+    // -------------------------------------------------------------
+    if (req.method === 'GET' && pathname === '/ethers.umd.min.js') {
+      const ethersPath = path.join(__dirname, 'node_modules', 'ethers', 'dist', 'ethers.umd.min.js');
+      if (fs.existsSync(ethersPath)) {
+        res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+        fs.createReadStream(ethersPath).pipe(res);
         return;
       }
-
-      try {
-        // Solicita rede Hardhat (31337)
-        try {
-          await window.ethereum.request({
-            method: 'wallet_switchEthereumChain',
-            params: [{ chainId: '0x7a69' }]
-          });
-        } catch (switchError) {
-          if (switchError.code === 4902) {
-            await window.ethereum.request({
-              method: 'wallet_addEthereumChain',
-              params: [{
-                chainId: '0x7a69',
-                chainName: 'Hardhat Localhost SMJ',
-                rpcUrls: ['http://127.0.0.1:8545'],
-                nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }
-              }]
-            });
-          }
-        }
-
-        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-        activeAccount = accounts[0];
-        document.getElementById('userAddress').innerText = activeAccount;
-
-        const balanceHex = await window.ethereum.request({
-          method: 'eth_getBalance',
-          params: [activeAccount, 'latest']
-        });
-        const balEth = (parseInt(balanceHex, 16) / 1e18).toFixed(4);
-        document.getElementById('userBalance').innerText = balEth + ' ETH';
-        document.getElementById('userRoles').innerText = 'EMISSOR_MOTORISTA_ROLE, VISTORIADOR_ROLE';
-
-        document.getElementById('btnSync').disabled = false;
-        alert.className = 'alert alert-success';
-        alert.innerText = 'MetaMask conectada com sucesso na rede Hardhat Local!';
-        alert.style.display = 'block';
-      } catch (err) {
-        alert.className = 'alert alert-warn';
-        alert.innerText = 'Erro ao conectar: ' + (err.message || err);
-        alert.style.display = 'block';
-      }
     }
 
-    async function syncWithDesktop() {
-      if (!activeAccount) return;
-      const alert = document.getElementById('statusAlert');
-      try {
-        const resp = await fetch('/api/metamask-sync', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: 'address=' + encodeURIComponent(activeAccount)
-        });
-        const data = await resp.json();
-        if (data.success) {
-          alert.className = 'alert alert-success';
-          alert.innerText = 'Carteira sincronizada com sucesso! A aplicação JavaFX já está operando com sua conta MetaMask.';
-          alert.style.display = 'block';
-        }
-      } catch (err) {
-        alert.className = 'alert alert-warn';
-        alert.innerText = 'Erro ao sincronizar: ' + err.message;
-        alert.style.display = 'block';
+    // -------------------------------------------------------------
+    // Frontend Web3 (2 Telas): Emissão/Gestão e Verificação/LGPD
+    // -------------------------------------------------------------
+    const staticRoutes = {
+      '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
+      '/index.html': { file: 'index.html', type: 'text/html; charset=utf-8' },
+      '/metamask': { file: 'index.html', type: 'text/html; charset=utf-8' },
+      '/verificacao': { file: 'verificacao.html', type: 'text/html; charset=utf-8' },
+      '/verificacao.html': { file: 'verificacao.html', type: 'text/html; charset=utf-8' },
+      '/styles.css': { file: 'styles.css', type: 'text/css; charset=utf-8' },
+      '/app.js': { file: 'app.js', type: 'application/javascript; charset=utf-8' }
+    };
+
+    if (req.method === 'GET' && staticRoutes[pathname]) {
+      const route = staticRoutes[pathname];
+      const filePath = path.join(__dirname, 'public', route.file);
+      if (fs.existsSync(filePath)) {
+        res.writeHead(200, { 'Content-Type': route.type });
+        fs.createReadStream(filePath).pipe(res);
+        return;
       }
-    }
-  </script>
-</body>
-</html>`;
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(html);
-      return;
     }
 
     // Rota não encontrada
@@ -846,8 +945,9 @@ async function main() {
       console.log('============================================================================');
       console.log(`  Rede Ethereum Local:  ${RPC_URL} (Hardhat ChainID 31337)`);
       console.log(`  Smart Contract:       ${contractAddress}`);
+      console.log(`  Frontend Web3 Tela 1: http://localhost:${HTTP_PORT}/`);
+      console.log(`  Frontend Web3 Tela 2: http://localhost:${HTTP_PORT}/verificacao`);
       console.log(`  API HTTP JavaFX:      http://localhost:${HTTP_PORT}/api/status`);
-      console.log(`  Painel MetaMask:      http://localhost:${HTTP_PORT}/metamask`);
       console.log('----------------------------------------------------------------------------');
       console.log('  Para executar o cliente gráfico, abra e execute o JavaFXApplication-SMJ.');
       console.log('============================================================================\n');

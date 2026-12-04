@@ -108,7 +108,7 @@ public class BlockchainServiceClient {
 
     public static void abrirPonteMetaMask() throws Exception {
         if (Desktop.isDesktopSupported()) {
-            Desktop.getDesktop().browse(new URI(BASE_URL + "/metamask"));
+            Desktop.getDesktop().browse(new URI(BASE_URL + "/"));
         }
     }
 
@@ -223,9 +223,15 @@ public class BlockchainServiceClient {
         conn.setReadTimeout(6000);
 
         StringBuilder sb = new StringBuilder();
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = br.readLine()) != null) sb.append(line).append("\n");
+        int status = conn.getResponseCode();
+        java.io.InputStream stream = (status >= 200 && status < 400)
+                ? conn.getInputStream()
+                : conn.getErrorStream();
+        if (stream != null) {
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line).append("\n");
+            }
         }
         return sb.toString();
     }
@@ -236,7 +242,7 @@ public class BlockchainServiceClient {
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
         conn.setConnectTimeout(1500);
-        conn.setReadTimeout(10000);
+        conn.setReadTimeout(95000);
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
 
         StringBuilder form = new StringBuilder();
@@ -253,9 +259,15 @@ public class BlockchainServiceClient {
         }
 
         StringBuilder sb = new StringBuilder();
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = br.readLine()) != null) sb.append(line).append("\n");
+        int status = conn.getResponseCode();
+        java.io.InputStream stream = (status >= 200 && status < 400)
+                ? conn.getInputStream()
+                : conn.getErrorStream();
+        if (stream != null) {
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line).append("\n");
+            }
         }
         return sb.toString();
     }

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tela 1 — Emissão e Gestão de Credenciais | SMJ Blockchain</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/ethers.umd.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js'"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">SMJ Transporte Escolar — Blockchain Ethereum</span>
+      <span class="brand-sub">Credenciais Verificáveis de Motoristas e Veículos (CTB Arts. 136–138 + LGPD)</span>
+    </div>
+
+    <nav class="nav-links">
+      <a class="nav-link active" href="/">Tela 1: Emissão &amp; Gestão (Escrita)</a>
+      <a class="nav-link" href="/verificacao">Tela 2: Verificação de Embarque (Leitura)</a>
+    </nav>
+
+    <div class="wallet-area">
+      <span id="walletPill" class="wallet-pill">Carteira desconectada</span>
+      <button id="btnConnectWallet" class="btn btn-metamask" onclick="handleConnect()">🦊 Conectar MetaMask</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-bar">
+      <div class="kpi-card">
+        <div class="kpi-label">Rede Ethereum</div>
+        <div class="kpi-value" style="font-size: 16px;">Hardhat Local (31337)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Motoristas On-Chain</div>
+        <div class="kpi-value" id="kpiMotoristas">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Veículos On-Chain</div>
+        <div class="kpi-value" id="kpiVeiculos">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Contrato CredenciaisSMJ</div>
+        <div class="kpi-mono" id="kpiContract">Carregando...</div>
+      </div>
+    </section>
+
+    <div id="globalAlert" class="alert"></div>
+
+    <div class="grid-2">
+      <!-- CARD 1: Emitir Credencial de Motorista -->
+      <section class="card">
+        <h2 class="card-title">1. Emitir Credencial de Motorista (Escrita via MetaMask)</h2>
+        <p class="card-subtitle">CPF e CNH são protegidos por hash Keccak-256 (LGPD) antes de gravar na blockchain.</p>
+
+        <div class="preset-row">
+          <button type="button" class="btn btn-outline" onclick="preencherPreset('valido')">Preset Válido (Cat. D)</button>
+          <button type="button" class="btn btn-outline" onclick="preencherPreset('invalido')">Preset Teste Revert (Cat. B)</button>
+        </div>
+
+        <form id="formMotorista" class="form-grid" onsubmit="handleEmitirMotorista(event)">
+          <div class="field form-full">
+            <label for="mNome">Nome Público do Condutor</label>
+            <input id="mNome" type="text" required placeholder="Ex: André Pereira">
+          </div>
+          <div class="field">
+            <label for="mCodigoSmj">Código SMJ</label>
+            <input id="mCodigoSmj" type="number" value="105" required>
+          </div>
+          <div class="field">
+            <label for="mCategoria">Categoria CNH (CTB Art. 138)</label>
+            <select id="mCategoria">
+              <option value="D">D (Permitida)</option>
+              <option value="E">E (Permitida)</option>
+              <option value="B">B (Inválida - Revert)</option>
+              <option value="AE">AE (Inválida - Revert)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mCpf">CPF (convertido em hash)</label>
+            <input id="mCpf" type="text" required placeholder="444.555.666-77">
+          </div>
+          <div class="field">
+            <label for="mCnh">Número da CNH (convertido em hash)</label>
+            <input id="mCnh" type="text" required placeholder="55443322110">
+          </div>
+          <div class="field">
+            <label for="mValCnh">Validade da CNH</label>
+            <input id="mValCnh" type="date" value="2028-12-31" required>
+          </div>
+          <div class="field">
+            <label for="mValCurso">Validade Curso Escolar</label>
+            <input id="mValCurso" type="date" value="2028-06-30" required>
+          </div>
+          <div class="field form-full">
+            <label class="checkbox-row">
+              <input id="mSemInfracao" type="checkbox" checked>
+              Declaro ausência de infrações graves/gravíssimas nos últimos 12 meses
+            </label>
+          </div>
+          <div class="form-full">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Assinar no MetaMask e Emitir Credencial</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- CARD 2: Consultar e Gerir Credencial -->
+      <section class="card">
+        <h2 class="card-title">2. Consultar e Alterar Status do Motorista</h2>
+        <p class="card-subtitle">Leia o registro atual na Ethereum e assine suspensões, renovações ou revogações via MetaMask.</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="buscaId">ID do Motorista On-Chain</label>
+            <input id="buscaId" type="number" value="1" min="1">
+          </div>
+          <div class="field" style="justify-content: flex-end;">
+            <button type="button" class="btn btn-primary" onclick="handleConsultarMotorista()">Consultar na Blockchain</button>
+          </div>
+        </div>
+
+        <div id="boxMotorista" class="info-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <strong id="resNome">Carregando...</strong>
+            <span id="resBadge" class="badge badge-neutral">-</span>
+          </div>
+          <p id="resDetalhes">-</p>
+          <p id="resMotivo">-</p>
+        </div>
+
+        <div class="field" style="margin-top: 12px;">
+          <label for="acaoMotivo">Motivo / Observação da Alteração</label>
+          <input id="acaoMotivo" type="text" value="Atualização administrativa via Portal Web3 SMJ">
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-warn" onclick="handleAlterarStatus('suspender')">Suspender</button>
+          <button type="button" class="btn btn-success" onclick="handleAlterarStatus('renovar')">Renovar / Reativar</button>
+          <button type="button" class="btn btn-danger" onclick="handleAlterarStatus('revogar')">Revogar Definitivo</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <!-- CARD 3: Cadastrar Veículo -->
+      <section class="card">
+        <h2 class="card-title">3. Cadastrar Veículo Escolar (Vistoria)</h2>
+        <p class="card-subtitle">Grava a credencial do veículo (CTB Art. 136) assinando diretamente com a carteira MetaMask.</p>
+
+        <form class="form-grid" onsubmit="handleCadastrarVeiculo(event)">
+          <div class="field">
+            <label for="vPlaca">Placa</label>
+            <input id="vPlaca" type="text" value="SMJ-2026" required>
+          </div>
+          <div class="field">
+            <label for="vRenavam">RENAVAM (hash LGPD)</label>
+            <input id="vRenavam" type="text" value="00998877665" required>
+          </div>
+          <div class="field form-full">
+            <label for="vModelo">Modelo</label>
+            <input id="vModelo" type="text" value="Mercedes-Benz Sprinter 416 Escolar" required>
+          </div>
+          <div class="field form-full">
+            <label for="vRota">Rota Padrão</label>
+            <input id="vRota" type="text" value="Linha 03 - Cachoeiro / IFES" required>
+          </div>
+          <div class="field">
+            <label for="vAno">Ano de Fabricação</label>
+            <input id="vAno" type="number" value="2024" required>
+          </div>
+          <div class="field">
+            <label for="vCap">Capacidade</label>
+            <input id="vCap" type="number" value="25" required>
+          </div>
+          <div class="field form-full">
+            <label for="vValVistoria">Validade da Vistoria Semestral</label>
+            <input id="vValVistoria" type="date" value="2027-06-30" required>
+          </div>
+          <div class="field">
+            <label class="checkbox-row"><input id="vTacografo" type="checkbox" checked> Tacógrafo aferido</label>
+          </div>
+          <div class="field">
+            <label class="checkbox-row"><input id="vCintos" type="checkbox" checked> Cintos de segurança OK</label>
+          </div>
+          <div class="form-full">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Assinar no MetaMask e Cadastrar Veículo</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- CARD 4: Definir Vínculo -->
+      <section class="card">
+        <h2 class="card-title">4. Vincular Motorista ao Veículo</h2>
+        <p class="card-subtitle">Autoriza um condutor credenciado a operar um veículo específico em uma rota escolar.</p>
+
+        <form class="form-grid" onsubmit="handleDefinirVinculo(event)">
+          <div class="field">
+            <label for="lMotoristaId">ID do Motorista</label>
+            <input id="lMotoristaId" type="number" value="1" min="1" required>
+          </div>
+          <div class="field">
+            <label for="lPlaca">Placa do Veículo</label>
+            <input id="lPlaca" type="text" value="SMJ-2026" required>
+          </div>
+          <div class="field form-full">
+            <label for="lTurno">Turno / Rota</label>
+            <input id="lTurno" type="text" value="Turno Matutino - IFES Campus Cachoeiro" required>
+          </div>
+          <div class="field form-full">
+            <label for="lValidade">Validade do Vínculo</label>
+            <input id="lValidade" type="date" value="2027-12-31" required>
+          </div>
+          <div class="field form-full">
+            <label class="checkbox-row"><input id="lAtivo" type="checkbox" checked> Vínculo ativo</label>
+          </div>
+          <div class="form-full">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Assinar no MetaMask e Salvar Vínculo</button>
+          </div>
+        </form>
+
+        <h3 style="font-size: 14px; margin: 18px 0 8px;">Log de Transações Ethereum</h3>
+        <div id="txLog" class="tx-log">Aguardando transações assinadas via MetaMask...</div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+  <script>
+    function showAlert(msg, type = 'info') {
+      const el = document.getElementById('globalAlert');
+      el.className = `alert show alert-${type}`;
+      el.textContent = msg;
+    }
+
+    function appendLog(msg) {
+      const log = document.getElementById('txLog');
+      const now = new Date().toLocaleTimeString('pt-BR');
+      log.textContent = `[${now}] ${msg}\n` + log.textContent;
+    }
+
+    function preencherPreset(tipo) {
+      if (tipo === 'valido') {
+        document.getElementById('mNome').value = 'André Pereira';
+        document.getElementById('mCodigoSmj').value = '108';
+        document.getElementById('mCpf').value = '444.555.666-77';
+        document.getElementById('mCnh').value = '55443322110';
+        document.getElementById('mCategoria').value = 'D';
+        document.getElementById('mValCnh').value = '2028-10-30';
+        document.getElementById('mValCurso').value = '2028-06-30';
+        document.getElementById('mSemInfracao').checked = true;
+      } else {
+        document.getElementById('mNome').value = 'Carlos Magno (Teste CTB)';
+        document.getElementById('mCodigoSmj').value = '109';
+        document.getElementById('mCpf').value = '333.222.111-99';
+        document.getElementById('mCnh').value = '45612378999';
+        document.getElementById('mCategoria').value = 'B';
+        document.getElementById('mValCnh').value = '2028-05-15';
+        document.getElementById('mValCurso').value = '2028-05-15';
+        document.getElementById('mSemInfracao').checked = true;
+      }
+    }
+
+    async function handleConnect() {
+      try {
+        showAlert('Solicitando conexão com a carteira MetaMask...', 'info');
+        const addr = await SMJWeb3.connectMetaMask(false);
+        showAlert(`MetaMask conectada com sucesso: ${addr} (papéis e saldo de teste configurados na rede local).`, 'success');
+        appendLog(`Carteira conectada: ${addr}`);
+        await SMJWeb3.refreshKpis();
+      } catch (err) {
+        showAlert(SMJWeb3.extractError(err), 'error');
+      }
+    }
+
+    async function handleConsultarMotorista() {
+      const id = Number(document.getElementById('buscaId').value || 1);
+      try {
+        const m = await SMJWeb3.readContract.getMotorista(id);
+        const [apto, situacao, motivo] = await SMJWeb3.readContract.verificarMotorista(id);
+        document.getElementById('resNome').textContent = `${m.nomePublico} (ID #${m.id.toString()})`;
+        document.getElementById('resDetalhes').textContent =
+          `Categoria: ${m.categoriaCnh} | CNH até: ${SMJWeb3.formatEpoch(m.validadeCnh)} | Curso até: ${SMJWeb3.formatEpoch(m.validadeCursoEscolar)}`;
+        document.getElementById('resMotivo').textContent = `Diagnóstico CTB: ${motivo}`;
+        const badge = document.getElementById('resBadge');
+        badge.textContent = apto ? 'APTO' : situacao;
+        badge.className = apto ? 'badge badge-ok' : 'badge badge-err';
+      } catch (err) {
+        document.getElementById('resNome').textContent = `Motorista #${id} não encontrado`;
+        document.getElementById('resDetalhes').textContent = 'Nenhum registro on-chain localizado.';
+        document.getElementById('resMotivo').textContent = '-';
+        const badge = document.getElementById('resBadge');
+        badge.textContent = 'INEXISTENTE';
+        badge.className = 'badge badge-neutral';
+      }
+    }
+
+    async function handleEmitirMotorista(ev) {
+      ev.preventDefault();
+      try {
+        SMJWeb3.ensureSigner();
+        const codigoSmj = Number(document.getElementById('mCodigoSmj').value);
+        const nome = document.getElementById('mNome').value.trim();
+        const cpf = document.getElementById('mCpf').value.trim();
+        const cnh = document.getElementById('mCnh').value.trim();
+        const cat = document.getElementById('mCategoria').value;
+        const valCnh = SMJWeb3.dateToEpoch(document.getElementById('mValCnh').value);
+        const valCurso = SMJWeb3.dateToEpoch(document.getElementById('mValCurso').value);
+        const semInf = document.getElementById('mSemInfracao').checked;
+
+        const cpfHash = SMJWeb3.hashLgpd(cpf);
+        const cnhHash = SMJWeb3.hashLgpd(cnh);
+        const docHash = ethers.keccak256(ethers.toUtf8Bytes(`DOC_${codigoSmj}_${Date.now()}`));
+
+        showAlert('Confirme a transação no popup do MetaMask...', 'info');
+        const tx = await SMJWeb3.writeContract.cadastrarMotorista(
+          codigoSmj, nome, cpfHash, cnhHash, cat, valCnh, valCurso, semInf, docHash
+        );
+        appendLog(`Tx enviada (cadastrarMotorista): ${tx.hash}`);
+        const receipt = await tx.wait();
+        showAlert(`Credencial emitida com sucesso no bloco #${receipt.blockNumber}! Tx: ${receipt.hash}`, 'success');
+        appendLog(`Confirmada no bloco #${receipt.blockNumber} por ${receipt.from}`);
+        await SMJWeb3.refreshKpis();
+        await SMJWeb3.updateWalletUI();
+      } catch (err) {
+        const msg = SMJWeb3.extractError(err);
+        showAlert(`Transação revertida/cancelada: ${msg}`, 'error');
+        appendLog(`ERRO cadastrarMotorista: ${msg}`);
+      }
+    }
+
+    async function handleAlterarStatus(acao) {
+      try {
+        SMJWeb3.ensureSigner();
+        const id = Number(document.getElementById('buscaId').value || 1);
+        const motivo = document.getElementById('acaoMotivo').value.trim() || 'Alteração via Portal Web3';
+
+        showAlert(`Confirme a ação "${acao}" no popup do MetaMask...`, 'info');
+        let tx;
+        if (acao === 'suspender') {
+          tx = await SMJWeb3.writeContract.suspenderMotorista(id, motivo);
+        } else if (acao === 'revogar') {
+          tx = await SMJWeb3.writeContract.revogarMotorista(id, motivo);
+        } else {
+          const novaCnh = Math.floor(Date.now() / 1000) + 365 * 24 * 3600 * 3;
+          const novoCurso = Math.floor(Date.now() / 1000) + 365 * 24 * 3600 * 2;
+          tx = await SMJWeb3.writeContract.renovarCredencialMotorista(id, novaCnh, novoCurso, true, ethers.ZeroHash, motivo);
+        }
+        appendLog(`Tx enviada (${acao} #${id}): ${tx.hash}`);
+        const receipt = await tx.wait();
+        showAlert(`Status do motorista #${id} alterado no bloco #${receipt.blockNumber}!`, 'success');
+        appendLog(`Confirmada no bloco #${receipt.blockNumber}`);
+        await handleConsultarMotorista();
+        await SMJWeb3.refreshKpis();
+        await SMJWeb3.updateWalletUI();
+      } catch (err) {
+        const msg = SMJWeb3.extractError(err);
+        showAlert(`Erro na transação: ${msg}`, 'error');
+        appendLog(`ERRO ${acao}: ${msg}`);
+      }
+    }
+
+    async function handleCadastrarVeiculo(ev) {
+      ev.preventDefault();
+      try {
+        SMJWeb3.ensureSigner();
+        const placa = document.getElementById('vPlaca').value.trim().toUpperCase();
+        const renavamHash = SMJWeb3.hashLgpd(document.getElementById('vRenavam').value.trim());
+        const modelo = document.getElementById('vModelo').value.trim();
+        const rota = document.getElementById('vRota').value.trim();
+        const ano = Number(document.getElementById('vAno').value);
+        const cap = Number(document.getElementById('vCap').value);
+        const valVistoria = SMJWeb3.dateToEpoch(document.getElementById('vValVistoria').value);
+        const tacografo = document.getElementById('vTacografo').checked;
+        const cintos = document.getElementById('vCintos').checked;
+
+        showAlert('Confirme o cadastro do veículo no popup do MetaMask...', 'info');
+        const tx = await SMJWeb3.writeContract.cadastrarVeiculo(
+          placa, renavamHash, modelo, rota, ano, cap, valVistoria, tacografo, cintos, ethers.ZeroHash
+        );
+        appendLog(`Tx enviada (cadastrarVeiculo ${placa}): ${tx.hash}`);
+        const receipt = await tx.wait();
+        showAlert(`Veículo ${placa} cadastrado no bloco #${receipt.blockNumber}!`, 'success');
+        appendLog(`Confirmada no bloco #${receipt.blockNumber}`);
+        await SMJWeb3.refreshKpis();
+        await SMJWeb3.updateWalletUI();
+      } catch (err) {
+        const msg = SMJWeb3.extractError(err);
+        showAlert(`Erro ao cadastrar veículo: ${msg}`, 'error');
+        appendLog(`ERRO cadastrarVeiculo: ${msg}`);
+      }
+    }
+
+    async function handleDefinirVinculo(ev) {
+      ev.preventDefault();
+      try {
+        SMJWeb3.ensureSigner();
+        const motoristaId = Number(document.getElementById('lMotoristaId').value);
+        const placa = document.getElementById('lPlaca').value.trim().toUpperCase();
+        const turno = document.getElementById('lTurno').value.trim();
+        const validade = SMJWeb3.dateToEpoch(document.getElementById('lValidade').value);
+        const ativo = document.getElementById('lAtivo').checked;
+
+        showAlert('Confirme a gravação do vínculo no popup do MetaMask...', 'info');
+        const tx = await SMJWeb3.writeContract.definirVinculo(motoristaId, placa, turno, validade, ativo);
+        appendLog(`Tx enviada (definirVinculo #${motoristaId} -> ${placa}): ${tx.hash}`);
+        const receipt = await tx.wait();
+        showAlert(`Vínculo entre Motorista #${motoristaId} e ${placa} salvo no bloco #${receipt.blockNumber}!`, 'success');
+        appendLog(`Confirmada no bloco #${receipt.blockNumber}`);
+        await SMJWeb3.updateWalletUI();
+      } catch (err) {
+        const msg = SMJWeb3.extractError(err);
+        showAlert(`Erro ao salvar vínculo: ${msg}`, 'error');
+        appendLog(`ERRO definirVinculo: ${msg}`);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await SMJWeb3.init();
+        await handleConsultarMotorista();
+      } catch (err) {
+        showAlert(SMJWeb3.extractError(err), 'error');
+      }
+    });
+  </script>
+</body>
+</html>

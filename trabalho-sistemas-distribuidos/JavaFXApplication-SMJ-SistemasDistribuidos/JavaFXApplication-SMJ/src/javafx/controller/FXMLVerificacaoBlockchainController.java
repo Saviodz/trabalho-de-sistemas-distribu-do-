@@ -51,7 +51,7 @@ public class FXMLVerificacaoBlockchainController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        executarConsulta(1, "RQE4A12", "555.666.777-88", "12345678901");
+        executarConsulta(1, "ABC-1234", "111.222.333-44", "12345678900");
     }
 
     @FXML
@@ -66,22 +66,22 @@ public class FXMLVerificacaoBlockchainController implements Initializable {
 
     @FXML
     private void handleCenario1Apto() {
-        executarConsulta(1, "RQE4A12", "555.666.777-88", "12345678901");
+        executarConsulta(1, "ABC-1234", "111.222.333-44", "12345678900");
     }
 
     @FXML
     private void handleCenario2Suspenso() {
-        executarConsulta(4, "MPX9D77", "111.999.888-77", "78945612303");
+        executarConsulta(2, "ABC-1234", "222.333.444-55", "23456789011");
     }
 
     @FXML
     private void handleCenario3Vencido() {
-        executarConsulta(5, "RQE4A12", "666.444.333-22", "99887766554");
+        executarConsulta(3, "XYZ-5678", "333.444.555-66", "34567890122");
     }
 
     @FXML
     private void handleCenario4Revogado() {
-        executarConsulta(6, "OVK2C90", "555.555.555-22", "66778899001");
+        executarConsulta(4, "ABC-1234", "444.555.666-77", "45678901233");
     }
 
     private void executarConsulta(final int id, final String placa, final String cpfSug, final String cnhSug) {

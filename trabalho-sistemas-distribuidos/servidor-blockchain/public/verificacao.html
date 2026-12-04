@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tela 2 — Verificação Pública de Embarque e LGPD | SMJ Blockchain</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/ethers.umd.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js'"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">SMJ Transporte Escolar — Blockchain Ethereum</span>
+      <span class="brand-sub">Verificação Pública de Credenciais de Embarque &amp; Auditoria LGPD</span>
+    </div>
+
+    <nav class="nav-links">
+      <a class="nav-link" href="/">Tela 1: Emissão &amp; Gestão (Escrita)</a>
+      <a class="nav-link active" href="/verificacao">Tela 2: Verificação de Embarque (Leitura)</a>
+    </nav>
+
+    <div class="wallet-area">
+      <span id="walletPill" class="wallet-pill">Modo leitura pública</span>
+      <button id="btnConnectWallet" class="btn btn-metamask" onclick="handleConnect()">🦊 Conectar MetaMask</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-bar">
+      <div class="kpi-card">
+        <div class="kpi-label">Rede Ethereum</div>
+        <div class="kpi-value" style="font-size: 16px;">Hardhat Local (31337)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Motoristas On-Chain</div>
+        <div class="kpi-value" id="kpiMotoristas">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Veículos On-Chain</div>
+        <div class="kpi-value" id="kpiVeiculos">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Contrato CredenciaisSMJ</div>
+        <div class="kpi-mono" id="kpiContract">Carregando...</div>
+      </div>
+    </section>
+
+    <div id="globalAlert" class="alert"></div>
+
+    <!-- Busca e Cenários de Demonstração -->
+    <section class="card">
+      <h2 class="card-title">Consultar Aptidão para Embarque Escolar (Leitura On-Chain)</h2>
+      <p class="card-subtitle">Pais, escolas e fiscais podem conferir em tempo real se motorista, veículo e vínculo estão regulares na Ethereum.</p>
+
+      <div class="preset-row">
+        <button type="button" class="btn btn-success" onclick="aplicarCenario(1, 'ABC-1234', '111.222.333-44', '12345678900')">Cenário 1: Apto (#1 + ABC-1234)</button>
+        <button type="button" class="btn btn-warn" onclick="aplicarCenario(2, 'ABC-1234', '222.333.444-55', '23456789011')">Cenário 2: Suspenso (#2)</button>
+        <button type="button" class="btn btn-outline" onclick="aplicarCenario(3, 'XYZ-5678', '333.444.555-66', '34567890122')">Cenário 3: CNH Vencida (#3)</button>
+        <button type="button" class="btn btn-danger" onclick="aplicarCenario(4, 'ABC-1234', '444.555.666-77', '45678901233')">Cenário 4: Revogado (#4)</button>
+        <button type="button" class="btn btn-outline" onclick="aplicarCenario(1, 'DEF-9999', '111.222.333-44', '12345678900')">Cenário 5: Veículo Irregular (DEF-9999)</button>
+      </div>
+
+      <form class="form-grid" onsubmit="handleVerificarEmbarque(event)">
+        <div class="field">
+          <label for="vMotId">ID do Motorista na Blockchain</label>
+          <input id="vMotId" type="number" value="1" min="1" required>
+        </div>
+        <div class="field">
+          <label for="vPlaca">Placa do Veículo</label>
+          <input id="vPlaca" type="text" value="ABC-1234" required>
+        </div>
+        <div class="form-full">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Verificar Credenciais na Blockchain Ethereum</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Card de Veredito -->
+    <section id="verdictCard" class="verdict-card">
+      <div class="verdict-header">
+        <div id="verdictIcon" class="verdict-icon">…</div>
+        <div>
+          <div id="verdictTitle" class="verdict-title">Consultando Blockchain Ethereum...</div>
+          <div id="verdictSub" class="verdict-sub">Aguardando retorno da chamada view do contrato CredenciaisSMJ.</div>
+        </div>
+      </div>
+
+      <div class="check-list">
+        <div class="check-item">
+          <strong id="chkMotIcon">-</strong>
+          <div><strong>Condutor:</strong> <span id="chkMotText">-</span></div>
+        </div>
+        <div class="check-item">
+          <strong id="chkVeicIcon">-</strong>
+          <div><strong>Veículo:</strong> <span id="chkVeicText">-</span></div>
+        </div>
+        <div class="check-item">
+          <strong id="chkVincIcon">-</strong>
+          <div><strong>Vínculo Operacional:</strong> <span id="chkVincText">-</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auditoria LGPD -->
+    <section class="card">
+      <h2 class="card-title">Conferência de Privacidade LGPD (Hash Keccak-256)</h2>
+      <p class="card-subtitle">Valide se o CPF e a CNH apresentados pelo condutor coincidem com os hashes criptográficos gravados na blockchain, sem expor dados pessoais.</p>
+
+      <form class="form-grid" onsubmit="handleVerificarLgpd(event)">
+        <div class="field">
+          <label for="lgpdCpf">CPF Informado pelo Condutor</label>
+          <input id="lgpdCpf" type="text" value="111.222.333-44" required>
+        </div>
+        <div class="field">
+          <label for="lgpdCnh">CNH Informada pelo Condutor</label>
+          <input id="lgpdCnh" type="text" value="12345678900" required>
+        </div>
+        <div class="form-full">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Conferir Hashes CPF e CNH On-Chain</button>
+        </div>
+      </form>
+
+      <div id="lgpdAlert" class="alert"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+  <script>
+    function showAlert(msg, type = 'info') {
+      const el = document.getElementById('globalAlert');
+      el.className = `alert show alert-${type}`;
+      el.textContent = msg;
+    }
+
+    async function handleConnect() {
+      try {
+        const addr = await SMJWeb3.connectMetaMask(false);
+        showAlert(`MetaMask conectada: ${addr}. As leituras agora usam diretamente o provider da sua carteira.`, 'success');
+        await SMJWeb3.refreshKpis();
+      } catch (err) {
+        showAlert(SMJWeb3.extractError(err), 'error');
+      }
+    }
+
+    function aplicarCenario(id, placa, cpf, cnh) {
+      document.getElementById('vMotId').value = id;
+      document.getElementById('vPlaca').value = placa;
+      document.getElementById('lgpdCpf').value = cpf;
+      document.getElementById('lgpdCnh').value = cnh;
+      document.getElementById('lgpdAlert').className = 'alert';
+      consultarEmbarque(id, placa);
+    }
+
+    async function handleVerificarEmbarque(ev) {
+      ev.preventDefault();
+      const id = Number(document.getElementById('vMotId').value || 1);
+      const placa = document.getElementById('vPlaca').value.trim().toUpperCase();
+      await consultarEmbarque(id, placa);
+    }
+
+    async function consultarEmbarque(id, placa) {
+      const card = document.getElementById('verdictCard');
+      try {
+        const [apto, resumo, mOk, vOk, lOk] = await SMJWeb3.readContract.verificarEmbarque(id, placa);
+
+        let motTexto = `Condutor #${id} não encontrado na blockchain`;
+        try {
+          const m = await SMJWeb3.readContract.getMotorista(id);
+          const [, mSit, mMot] = await SMJWeb3.readContract.verificarMotorista(id);
+          motTexto = `${m.nomePublico} (Cat. ${m.categoriaCnh}, CNH até ${SMJWeb3.formatEpoch(m.validadeCnh)}) — ${mSit}: ${mMot}`;
+        } catch (e) {}
+
+        let veicTexto = `Veículo ${placa} não encontrado na blockchain`;
+        try {
+          const v = await SMJWeb3.readContract.getVeiculo(placa);
+          const [, vSit, vMot] = await SMJWeb3.readContract.verificarVeiculo(placa);
+          veicTexto = `${v.modelo} (Placa ${v.placa}, Vistoria até ${SMJWeb3.formatEpoch(v.validadeVistoria)}) — ${vSit}: ${vMot}`;
+        } catch (e) {}
+
+        card.className = apto ? 'verdict-card apto' : 'verdict-card bloqueado';
+        document.getElementById('verdictIcon').textContent = apto ? '✔' : '✖';
+        document.getElementById('verdictIcon').style.color = apto ? '#166534' : '#991b1b';
+        document.getElementById('verdictTitle').textContent = apto ? 'EMBARQUE ESCOLAR AUTORIZADO' : 'EMBARQUE BLOQUEADO / IRREGULAR';
+        document.getElementById('verdictTitle').style.color = apto ? '#166534' : '#991b1b';
+        document.getElementById('verdictSub').textContent = resumo;
+
+        document.getElementById('chkMotIcon').textContent = mOk ? '✔' : '✖';
+        document.getElementById('chkMotIcon').style.color = mOk ? '#166534' : '#991b1b';
+        document.getElementById('chkMotText').textContent = motTexto;
+
+        document.getElementById('chkVeicIcon').textContent = vOk ? '✔' : '✖';
+        document.getElementById('chkVeicIcon').style.color = vOk ? '#166534' : '#991b1b';
+        document.getElementById('chkVeicText').textContent = veicTexto;
+
+        document.getElementById('chkVincIcon').textContent = lOk ? '✔' : '✖';
+        document.getElementById('chkVincIcon').style.color = lOk ? '#166534' : '#991b1b';
+        document.getElementById('chkVincText').textContent = lOk
+          ? `Condutor #${id} formalmente vinculado ao veículo ${placa} dentro da validade`
+          : `Sem vínculo operacional ativo entre Condutor #${id} e veículo ${placa}`;
+      } catch (err) {
+        showAlert(`Erro ao consultar contrato: ${SMJWeb3.extractError(err)}`, 'error');
+      }
+    }
+
+    async function handleVerificarLgpd(ev) {
+      ev.preventDefault();
+      const el = document.getElementById('lgpdAlert');
+      try {
+        const id = Number(document.getElementById('vMotId').value || 1);
+        const cpf = document.getElementById('lgpdCpf').value.trim();
+        const cnh = document.getElementById('lgpdCnh').value.trim();
+        const salt = SMJWeb3.config.saltLgpd;
+
+        const cpfOk = await SMJWeb3.readContract.conferirCpf(id, cpf, salt);
+        const cnhOk = await SMJWeb3.readContract.conferirCnh(id, cnh, salt);
+
+        if (cpfOk && cnhOk) {
+          el.className = 'alert show alert-success';
+          el.textContent = '✔ Documentos autênticos! Tanto o CPF quanto a CNH conferem com os hashes Keccak-256 gravados na Blockchain.';
+        } else {
+          el.className = 'alert show alert-error';
+          el.textContent = `✖ Divergência detectada — CPF válido: ${cpfOk ? 'Sim' : 'Não'} | CNH válida: ${cnhOk ? 'Sim' : 'Não'}.`;
+        }
+      } catch (err) {
+        el.className = 'alert show alert-error';
+        el.textContent = `Erro na conferência LGPD: ${SMJWeb3.extractError(err)}`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await SMJWeb3.init();
+        await consultarEmbarque(1, 'ABC-1234');
+      } catch (err) {
+        showAlert(SMJWeb3.extractError(err), 'error');
+      }
+    });
+  </script>
+</body>
+</html>
